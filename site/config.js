@@ -9,7 +9,7 @@ window.SPYNX = {
   launchpad: 'Pons',
   contractAddress: '',            // $SPYNX contract (42 chars). Shown ONLY in the home hero. Empty = "CA coming soon".
   links: {
-    x: '',                        // https://x.com/<handle>
+    x: 'https://x.com/spynx_xyz',    // official X (22 Dec)
     telegram: 'https://t.me/spynxxyz', // official channel (group: t.me/spynxchat)
     github: '',                   // https://github.com/<org>/<repo> once public
     pons: '',                     // empty = built from the CA: https://ponsfamily.com/launchpad/<CA>

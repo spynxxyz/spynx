@@ -140,7 +140,7 @@ let qrngUp = true, qrngCalls = 0, slowPublicnode = 0, downPublicnode = false;
 // strictRpc: the endpoints behave like they do from Cloudflare on a bad minute (22 Dec): publicnode rate-limits batches over 20
 // and every 2nd batch, daybreak refuses > 20, drpc > 3, the official RPC answers 429 to batches; badHolders: balanceOf for these
 // holders always fails with a rate-limit error (all endpoints)
-let strictRpc = false, pnBatches = 0, badHolders = new Set(), dexDown = false, geckoDown = false;
+let strictRpc = false, pnBatches = 0, badHolders = new Set(), dexDown = false, geckoDown = false, pairsCalls = 0;
 net.handler = async (url, opts) => {
   if (url.includes('publicnode.com')) { if (downPublicnode) return new Response('bad gateway', { status: 502 }); if (slowPublicnode) await new Promise((res) => setTimeout(res, slowPublicnode)); }
   const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json' } });
@@ -154,6 +154,16 @@ net.handler = async (url, opts) => {
   // OLD (0x73…) gets an unbelievable 24 h volume (> 50× its market cap): the engine must drop it
   if (url.startsWith('https://api.dexscreener.com/tokens/v1/robinhood/') && url.includes('73'.repeat(20))) return json([{ chainId: 'robinhood', dexId: 'uniswap', pairAddress: '0x' + '74'.repeat(20), baseToken: { address: '0x' + '73'.repeat(20), symbol: 'OLD' }, priceUsd: '0.002', liquidity: { usd: 9000 }, volume: { h24: 5e9 }, priceChange: { h1: 0, h24: 2 }, marketCap: 2000000 }].concat(url.includes(TOKEN.slice(2)) ? [{ chainId: 'robinhood', dexId: 'uniswap', pairAddress: POOL, baseToken: { address: TOKEN, symbol: 'TCAT' }, priceUsd: '0.0021', liquidity: { usd: 3000 }, volume: { h24: 777 }, priceChange: { h1: 1, h24: -5 }, marketCap: 2100000 }] : []));
   if (url.startsWith('https://api.dexscreener.com/tokens/v1/robinhood/')) return json(url.includes(TOKEN.slice(2)) ? [{ chainId: 'robinhood', dexId: 'uniswap', pairAddress: POOL, baseToken: { address: TOKEN, symbol: 'TCAT' }, priceUsd: '0.0021', liquidity: { usd: 3000 }, volume: { h24: 777 }, priceChange: { h1: 1, h24: -5 }, txns: { h24: { buys: 3, sells: 4 } }, marketCap: 2100000, url: 'https://dexscreener.com/robinhood/x' }] : []);
+  // all pairs of one token: TCAT has its main pool (base), a second pair where it is the QUOTE (buys/sells swap), the main pool listed
+  // twice (counted once) and a pair on another chain (ignored) → 777 + 223 = 1000 USD, liquidity 3000 + 1000 = 4000, 2 pairs
+  if (url.startsWith('https://api.dexscreener.com/token-pairs/v1/robinhood/')) {
+    pairsCalls++;
+    const ca = url.split('/').pop().toLowerCase();
+    const main = { chainId: 'robinhood', dexId: 'uniswap', pairAddress: POOL, baseToken: { address: TOKEN, symbol: 'TCAT' }, quoteToken: { address: '0x' + '0e'.repeat(20), symbol: 'WETH' }, priceUsd: '0.0021', liquidity: { usd: 3000 }, volume: { h24: 777 }, priceChange: { h1: 1, h24: -5 }, txns: { h24: { buys: 3, sells: 4 } }, marketCap: 2100000, url: 'https://dexscreener.com/robinhood/x' };
+    if (ca === TOKEN) return json([main, { chainId: 'robinhood', dexId: 'ramses', pairAddress: '0x' + '91'.repeat(20), baseToken: { address: '0x' + '92'.repeat(20), symbol: 'MEME' }, quoteToken: { address: TOKEN, symbol: 'TCAT' }, priceUsd: '1', liquidity: { usd: 1000 }, volume: { h24: 223 }, txns: { h24: { buys: 10, sells: 1 } } }, { ...main }, { ...main, chainId: 'base', pairAddress: '0x' + '93'.repeat(20), volume: { h24: 99999 } }]);
+    if (ca === '0x' + '73'.repeat(20)) return json([{ chainId: 'robinhood', dexId: 'uniswap', pairAddress: '0x' + '74'.repeat(20), baseToken: { address: ca, symbol: 'OLD' }, quoteToken: { address: '0x' + '0e'.repeat(20) }, priceUsd: '0.002', liquidity: { usd: 9000 }, volume: { h24: 5e9 }, priceChange: { h1: 0, h24: 2 }, marketCap: 2000000 }]);
+    return json([]);
+  }
   if (url.startsWith('https://api.coinbase.com/')) return json({ data: { amount: '2950.5' } });
   if (url.startsWith('https://api.routescan.io/')) {
     const a = new URL(url).searchParams.get('address');
@@ -306,7 +316,8 @@ r = await get('/api/token?ca=' + TOKEN + '&holders=' + [POOL, HOLDER_SEALED, DEP
 let t = r.json;
 ok(r.status === 200 && t.symbol === 'TCAT' && t.totalSupply === '1000000000' && t.pons.isPons && t.pons.creatorTaxBps === 250 && t.pons.feeRecipient.type === 'creator' && t.pons.feeRecipient.address === FEETO, 'token: Pons panel read live', t.pons);
 ok(t.pons.quote.symbol === 'ETH' && t.pons.deployer === DEPLOYER && t.pons.url === 'https://ponsfamily.com/launchpad/' + TOKEN && t.buy === t.pons.url, 'token: quote, deployer, buy link from CA');
-ok(t.market.priceUsd === 0.002 && t.market.liquidityUsd === 3000 && t.market.vol24hUsd === 777 && t.market.sources.liquidity === 'dexscreener', 'token market', t.market);
+ok(t.market.priceUsd === 0.002 && t.market.liquidityUsd === 4000 && t.market.liqUsd === 4000 && t.market.vol24hUsd === 1000 && t.market.volScope === 'all pairs' && t.market.pairs === 2 && t.market.sources.liquidity === 'dexscreener', 'token market: 24 h volume and liquidity summed over all pairs (quote-side pair counted, duplicate and other chain not)', t.market);
+ok(t.market.txns24h.buys === 4 && t.market.txns24h.sells === 14 && t.market.change24hPct === -5 && t.market.sources.change === 'dexscreener main pool' && t.market.mainPool.pair === POOL && t.market.mainPool.vol24hUsd === 777 && t.market.mainPool.liquidityUsd === 3000, 'token market: buys/sells summed (swapped on the quote side), price change + main pool labelled', [t.market.txns24h, t.market.mainPool, t.market.sources]);
 ok(t.holdersSource.startsWith('caller-list') && t.holders.length === 5 && t.holders[0].address === POOL && t.holders[0].labels.includes('pool'), 'holders re-read on-chain, sorted, empty dropped', t.holders && t.holders.map((h) => [h.address.slice(0, 6), h.labels, h.status]));
 const hb = Object.fromEntries(t.holders.map((h) => [h.address, h]));
 ok(hb[DEPLOYER].labels.includes('deployer') && hb[FEETO].labels.includes('fee-recipient') && hb[BUSY].status === 'EXPOSED' && hb[HOLDER_SEALED].status === 'SEALED' && hb[POOL].status === 'CONTRACT', 'holder labels + exposure');
@@ -332,25 +343,72 @@ r = await get('/api/feed?quote=eth&maxTax=100');
 ok(r.json.items.map((x) => x.symbol).join() === 'OLD', 'feed quote + maxTax filter', r.json.items.map((x) => x.symbol));
 r = await get('/api/feed?sort=volume');
 { const by = Object.fromEntries(r.json.items.map((x) => [x.symbol, x]));
-  ok(r.json.sort === 'volume' && r.json.items[0].symbol === 'TCAT' && by.TCAT.volUsd === 777 && by.TCAT.volSource === 'dexscreener h24' && by.OLD.volUsd === null && by.CURVY.volUsd === null,
+  ok(r.json.sort === 'volume' && r.json.items[0].symbol === 'TCAT' && by.TCAT.volUsd === 1000 && by.TCAT.volSource === 'dexscreener h24 · 2 pairs' && by.TCAT.volScope === 'all pairs' && by.TCAT.pairs === 2 && by.TCAT.liqUsd === 4000 && by.TCAT.changeSource === 'dexscreener main pool' && by.OLD.volUsd === null && by.CURVY.volUsd === null,
     'feed volume = DexScreener 24 h, implausible dropped, Pons volumeUsd never passed through', r.json.items.map((x) => [x.symbol, x.volUsd])); }
 r = await get('/api/feed?sort=volume&minVol=500');
 ok(r.json.sort === 'volume' && r.json.items.length === 1 && r.json.items[0].symbol === 'TCAT', 'feed volume + minVol (24 h)', r.json.items.map((x) => x.symbol));
+// market cache: batched, at most one upstream read per CA per minute; all-pairs totals re-read every 90 s (several pairs)
+const mcalls = (rx) => net.calls.filter((u) => rx.test(u)).length;
+const ST = () => JSON.parse(sqlite.prepare("SELECT v FROM meta WHERE k = 'mkt|v2'").get().v);
+{ NOW += 120; const b0 = mcalls(/tokens\/v1/), p0 = mcalls(/token-pairs/), n0 = mcalls(/dexscreener|geckoterminal/);
+  r = await get('/api/feed?sort=volume');
+  const n1 = mcalls(/dexscreener|geckoterminal/);
+  ok(mcalls(/tokens\/v1/) - b0 === 1 && mcalls(/token-pairs/) - p0 === 1 && n1 - n0 === 2 && r.json.items[0].volUsd === 1000 && r.json.items[0].volAgeSec >= 120,
+    'feed: one batch call (main pools) + one all-pairs read (TCAT, 2 pairs, due after 90 s); OLD (one pair) is kept current by the batch', [mcalls(/tokens\/v1/) - b0, mcalls(/token-pairs/) - p0, n1 - n0, r.json.items[0]]);
+  r = await get('/api/feed?sort=new'); r = await get('/api/token?ca=' + TOKEN);
+  const n2 = mcalls(/dexscreener|geckoterminal/);
+  ok(n2 === n1 && r.json.market.vol24hUsd === 1000 && r.json.market.volScope === 'all pairs' && r.json.market.ageSec === 0, 'market reads are cached (no call within the minute)', [n2 - n1, r.json.market.ageSec]); }
+{ NOW += 100; const p0 = mcalls(/token-pairs/), n0 = mcalls(/dexscreener|geckoterminal/);
+  r = await get('/api/token?ca=' + TOKEN);
+  ok(mcalls(/token-pairs/) - p0 === 1 && mcalls(/dexscreener|geckoterminal/) - n0 === 1 && r.json.market.vol24hUsd === 1000 && r.json.market.ageSec === 0, 'one token (Radar): the all-pairs read goes first and is the only market call', mcalls(/dexscreener|geckoterminal/) - n0); }
+const per = () => ({ b: mcalls(/tokens\/v1/), l: mcalls(/latest\/dex/), g: mcalls(/tokens\/multi/), p: mcalls(/token-pairs/) });
+const dif = (a, b) => ({ b: b.b - a.b, l: b.l - a.l, g: b.g - a.g, p: b.p - a.p });
+// DexScreener refuses: the last all-pairs total is kept over GeckoTerminal's for 5 min, then GeckoTerminal's token total (all pools)
 dexDown = true; NOW += 120;
-r = await get('/api/feed?sort=volume');
-{ const by = Object.fromEntries(r.json.items.map((x) => [x.symbol, x]));
-  ok(r.json.items[0].symbol === 'TCAT' && by.TCAT.volUsd === 555.5 && by.TCAT.volSource === 'geckoterminal h24', 'feed volume falls back to GeckoTerminal when DexScreener is rate-limited', r.json.items.map((x) => [x.symbol, x.volUsd, x.volSource])); }
+{ const c0 = per();
+  r = await get('/api/feed?sort=volume');
+  const by = Object.fromEntries(r.json.items.map((x) => [x.symbol, x])), d = dif(c0, per());
+  ok(r.json.items[0].symbol === 'TCAT' && by.TCAT.volUsd === 1000 && by.TCAT.volSource === 'dexscreener h24 · 2 pairs' && by.TCAT.volAgeSec === 120 && r.json.volUnread === false && d.b === 1 && d.l === 1 && d.g === 1 && d.p >= 1,
+    'DexScreener refuses: the 2-minute-old all-pairs total is served with its age (not replaced by GeckoTerminal yet)', [by.TCAT, d]);
+  const st = ST();
+  ok(st.off['dexscreener|x'] && st.off['dexscreener|x'].until - NOW === 30 && st.off['dexscreener|x'].n === 1 && st.off['dexpairs|x'] && st.off['dexpairs|x'].n === 1, 'DexScreener 429 puts the batch and the pairs endpoint on a backoff for this location (D1)', st.off); }
+NOW += 200;
+{ const c0 = per();
+  r = await get('/api/feed?sort=volume');
+  const by = Object.fromEntries(r.json.items.map((x) => [x.symbol, x])), d = dif(c0, per());
+  ok(r.json.items[0].symbol === 'TCAT' && by.TCAT.volUsd === 555.5 && by.TCAT.volSource === 'geckoterminal h24 · all pools' && by.TCAT.volScope === 'all pools' && by.TCAT.pairs === null && by.TCAT.volAgeSec === 0 && r.json.volUnread === false && d.b === 1 && d.l === 1 && d.g === 1,
+    'after 5 min GeckoTerminal\'s token total (all pools) stands in', [by.TCAT, d]);
+  ok(ST().off['dexscreener|x'].n === 2 && ST().off['dexscreener|x'].until - NOW === 60, 'second 429: 60 s', ST().off); }
 r = await get('/api/token?ca=' + TOKEN);
-ok(r.status === 200 && r.json.market.vol24hUsd === 555.5 && r.json.market.sources.vol24h === 'geckoterminal' && r.json.market.liquidityUsd === 2900.5 && r.json.flags.some((f) => f.code === 'thin_liquidity' && /GeckoTerminal/.test(f.text)) && !r.json.errors.length,
-  'token market falls back to GeckoTerminal (source named)', [r.json.market, r.json.errors]);
+ok(r.status === 200 && r.json.market.vol24hUsd === 555.5 && r.json.market.sources.vol24h === 'geckoterminal' && r.json.market.liquidityUsd === 2900.5 && r.json.market.volScope === 'all pools' && r.json.flags.some((f) => f.code === 'thin_liquidity' && /GeckoTerminal, all pools/.test(f.text)) && !r.json.errors.length,
+  'token market falls back to GeckoTerminal (source and scope named)', [r.json.market, r.json.errors]);
+{ NOW += 61; const n0 = mcalls(/dexscreener/);
+  r = await get('/api/feed?sort=volume');
+  ok(mcalls(/dexscreener/) > n0 && ST().off['dexscreener|x'].n === 3 && ST().off['dexscreener|x'].until - NOW === 120, 'backoff ends after 60 s (second 429), third 429: 120 s'); }
 geckoDown = true; NOW += 120;
+{ const c0 = per();
+  r = await get('/api/feed?sort=volume');
+  const by = Object.fromEntries(r.json.items.map((x) => [x.symbol, x]));
+  ok(r.status === 200 && r.json.volUnread === false && by.TCAT.volUsd === 555.5 && by.TCAT.volAgeSec >= 120, 'both sources refuse: last good value served with volAgeSec, volUnread false', [r.json.volUnread, by.TCAT]);
+  const n1 = mcalls(/dexscreener|geckoterminal/), d = dif(c0, per());
+  r = await get('/api/token?ca=' + TOKEN);
+  ok(r.status === 200 && r.json.market.vol24hUsd === 555.5 && r.json.market.ageSec >= 120 && !r.json.errors.length && mcalls(/dexscreener|geckoterminal/) === n1, 'token serves the last good market numbers with ageSec (no call while every source backs off)', [r.json.market.ageSec, r.json.errors]);
+  const st = ST();
+  ok(st.off['dexscreener|x'].n === 4 && st.off['dexscreener|x'].until - NOW === 120 && st.off['dexlatest|x'].n === 4 && st.off['geckoterminal|x'] && st.off['geckoterminal|x'].until - NOW === 30 && st.off['dexpairs|x'] && d.b === 1 && d.l === 1 && d.g === 1 && d.p >= 1,
+    'backoff doubles to a 2 min cap; one call per source, none while backing off (GeckoTerminal not asked twice)', [st.off, d]); }
+// nothing cached at all and both refuse → volUnread + a named error
+sqlite.prepare("DELETE FROM meta WHERE k = 'mkt|v2'").run(); NOW += 10;
 r = await get('/api/feed?sort=volume');
-ok(r.status === 200 && r.json.volUnread === true && r.json.items.every((x) => x.volUsd === null), 'feed says volUnread when both market sources refuse the engine', [r.json.volUnread, r.json.items.map((x) => x.volUsd)]);
+ok(r.status === 200 && r.json.volUnread === true && r.json.items.every((x) => x.volUsd === null), 'feed says volUnread only when nothing at all is known', [r.json.volUnread, r.json.items.map((x) => x.volUsd)]);
+sqlite.prepare("DELETE FROM meta WHERE k = 'mkt|v2'").run(); NOW += 10;
 r = await get('/api/token?ca=' + TOKEN);
-ok(r.status === 200 && r.json.market.vol24hUsd === null && r.json.partial && r.json.errors.some((e) => /^Market data: DexScreener http 429.*GeckoTerminal http 429/.test(e)), 'token names both market-data refusals', r.json.errors);
-geckoDown = false; dexDown = false; NOW += 120;
+ok(r.status === 200 && r.json.market.vol24hUsd === null && r.json.partial && r.json.errors.some((e) => /^Market data: dexscreener http 429.*dexlatest http 429.*geckot/.test(e)), 'token names both market-data refusals', r.json.errors);
+geckoDown = false; dexDown = false; sqlite.prepare("DELETE FROM meta WHERE k = 'mkt|v2'").run(); NOW += 120;
 r = await get('/api/feed?sort=volume');
-ok(r.json.volUnread === false, 'feed volUnread false when volume was read', r.json.volUnread);
+ok(r.json.volUnread === false && r.json.items[0].volUsd === 777 && r.json.items[0].volScope === 'main pool' && r.json.items[0].volSource === 'dexscreener h24 · main pool (uniswap …9090)' && r.json.items[0].mainPool === 'uniswap …9090',
+  'cold cache: the feed shows the main pool, labelled with its dex and pair, while the all-pairs reads run after the response', [r.json.volUnread, r.json.items[0]]);
+r = await get('/api/feed?sort=volume');
+ok(r.json.items[0].volUsd === 1000 && r.json.items[0].volScope === 'all pairs' && r.json.items[0].pairs === 2, 'next request: the all-pairs total', r.json.items[0]);
 r = await get('/api/feed?cursor=bad;drop');
 ok(r.status === 400, 'feed bad cursor');
 

@@ -120,6 +120,8 @@ async function routeApi(cx) {
       case '/api/seed': limit(cx, 'seed', 120, 60000); return ok(await apiSeedRange(cx, url), 10);
       case '/api/registry': limit(cx, 'registry', 120, 60000); return ok(await apiRegistry(cx, url), 10);
       case '/api/stats': limit(cx, 'gen', 300, 60000); return ok(await apiStats(cx), 30);
+      case '/api/tg/setup': limit(cx, 'tgadmin', 20, 60000); return ok(await apiTgSetup(cx));
+      case '/api/tg/preview': limit(cx, 'tgadmin', 20, 60000); return ok(await apiTgPreview(cx));
       case '/api/receipts/signer': { const s = signerOf(cx.env); return ok({ address: s ? s.address : null, scheme: 'EIP-191 personal_sign', issuer: ISSUER }); }
     }
     if (p.startsWith('/api/seed/')) { limit(cx, 'seed', 120, 60000); return ok(await apiSeedOne(cx, p.slice('/api/seed/'.length)), 300); }
@@ -128,6 +130,7 @@ async function routeApi(cx) {
   }
   if (m === 'POST') {
     switch (p) {
+      case '/api/tg/hook': return apiTgHook(cx);
       case '/api/bind': return J(cx, await apiBind(cx, await readJson(cx.req, 40000)), 201);
       case '/api/pick': limit(cx, 'pick', 30, 60000); return ok(await apiPick(cx, await readJson(cx.req, 1100000)));
     }
@@ -173,6 +176,7 @@ export default {
     try { res = p === '/mcp' || p.startsWith('/mcp/') ? await mcp(cx) : await routeApi(cx); }
     catch (e) { res = errorResponse(cx, e); }
     if (p.startsWith('/api/') && !p.startsWith('/api/seed')) maybePulse(cx);
+    if (p.startsWith('/api/')) maybeBuyAlert(cx);   // Telegram buy alerts: dormant until config.js has the CA
     return res;
   },
 };

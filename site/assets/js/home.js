@@ -200,7 +200,7 @@
           '<td>' + esc(F.ago(x.createdAt)) + '</td>' +
           '<td class="t-l"><div class="tok">' + tokImg(x) + '<div><b>' + esc(x.name || '—') + '</b><span>$' + esc(x.symbol || '') + '</span></div></div></td>' +
           '<td><span class="chip ' + (x.stage === 'graduated' ? 'chip--up' : 'chip--mute') + '">' + esc(x.stage || '—') + '</span></td>' +
-          '<td class="r">' + esc(F.usd(x.mcapUsd)) + '</td><td class="r">' + esc(F.usd(x.volUsd)) + '</td><td class="r">' + esc(F.int(x.trades)) + '</td>' +
+          '<td class="r">' + esc(F.usd(x.mcapUsd)) + '</td><td class="r"' + (x.volSource ? ' title="' + esc(x.volSource) + '"' : '') + '>' + esc(F.usd(x.volUsd)) + (x.volScope === 'main pool' ? ' <small class="dim">main pool</small>' : '') + '</td><td class="r">' + esc(F.int(x.trades)) + '</td>' +
           '<td class="r">' + esc(x.taxBps ? F.bps(x.taxBps) : '0%') + '</td><td>' + esc((x.quote && x.quote.symbol) || '—') + '</td></tr>').join('') || '<tr><td colspan="8">' + SX.empty('No launches returned', 'Pons answered with an empty list.') + '</td></tr>';
       }
       if (meta) meta.textContent = SX.isExample(f) ? 'EXAMPLE data' : 'Pons · updated ' + F.utc(S.feedTs);

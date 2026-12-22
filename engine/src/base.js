@@ -150,7 +150,7 @@ async function fetchJson(cx, url, opts = {}, ms = 12000) {
   const text = await r.text();
   let json = null;
   try { json = JSON.parse(text); } catch (e) {}
-  return { status: r.status, ok: r.ok, json, text, ct: r.headers.get('content-type') || '' };
+  return { status: r.status, ok: r.ok, json, text, ct: r.headers.get('content-type') || '', retryAfter: r.headers.get('retry-after') };
 }
 const budgetLeft = (cx) => SUBREQ_MAX - cx.sub;
 

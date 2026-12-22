@@ -40,14 +40,23 @@
     const m = r.market || {};
     const ch = (v) => '<span class="chg ' + (v > 0 ? 'up' : v < 0 ? 'down' : 'muted') + '">' + esc(F.pct(v, 2)) + '</span>';
     const tx = m.txns24h || {};
+    // volume, liquidity and buys/sells are token totals over all pairs (sc says which); price and change come from the main pool
+    const sc = SX.scope(m), mp = m.mainPool, mpn = mp ? (mp.name || SX.poolName(mp)) : '';
+    const scS = sc ? '<span class="stat__s">' + esc(sc) + '</span>' : '<span class="stat__s">—</span>';
+    const mtx = mp && mp.txns24h ? mp.txns24h : null;
+    const note = mp && m.volScope && m.volScope !== 'main pool'
+      ? '<p class="src mt16">Volume, liquidity and buys/sells: ' + esc(m.volScope === 'all pairs' ? 'summed over ' + (m.pairs === 1 ? 'its only Robinhood Chain pair' : 'all ' + m.pairs + ' Robinhood Chain pairs') + ' (DexScreener)' : 'all pools (GeckoTerminal token total)') +
+        '. Price and change: main pool (' + esc(mpn) + ')' + (m.pairs > 1 ? ', which alone has ' + esc(F.usd(mp.vol24hUsd)) + ' volume · ' + esc(F.usd(mp.liquidityUsd)) + ' liquidity' + (mtx ? ' · ' + esc(F.int(mtx.buys)) + '/' + esc(F.int(mtx.sells)) + ' buys/sells' : '') : '') + '.</p>'
+      : m.volScope === 'main pool' ? '<p class="src mt16">Only the main pool (' + esc(mpn) + ') was read so far; the total over all pairs follows within about two minutes.</p>' : '';
     return '<div class="stats mt16">' +
-      '<div><span class="lbl">Price</span><span class="stat__v num" data-px>' + esc(F.usd(m.priceUsd)) + '</span><span class="stat__s">1h ' + ch(m.change1hPct) + ' · 24h ' + ch(m.change24hPct) + '</span></div>' +
-      '<div><span class="lbl">Market cap</span><span class="stat__v num">' + esc(F.usd(m.mcapUsd)) + '</span><span class="stat__s">supply ' + esc(F.compact(Number(r.totalSupply))) + '</span></div>' +
-      '<div><span class="lbl">Volume 24h</span><span class="stat__v num"' + (m.sources && m.sources.vol24h ? ' title="24 h volume from ' + esc(m.sources.vol24h) + '"' : '') + '>' + esc(F.usd(m.vol24hUsd)) + '</span><span class="stat__s">' + esc(F.int(m.trades)) + ' trades all-time</span></div>' +
-      '<div><span class="lbl">Liquidity</span><span class="stat__v num">' + esc(F.usd(m.liquidityUsd)) + '</span><span class="stat__s">' + esc(m.dex || (m.sources && m.sources.liquidity) || '—') + '</span></div>' +
-      '<div><span class="lbl">Buys / sells 24h</span><span class="stat__v num"><span class="up">' + esc(F.int(tx.buys)) + '</span><small>/</small><span class="down">' + esc(F.int(tx.sells)) + '</span></span><span class="stat__s">' + (tx.buys != null && (tx.buys + tx.sells) ? esc(Math.round(tx.buys / (tx.buys + tx.sells) * 100)) + '% buys' : 'no swaps counted') + '</span></div>' +
-      '</div>' + (/browser/.test(Object.values(m.sources || {}).join(' ')) ? '<p class="src mt16">Market numbers read in your browser from ' + (/gecko/.test(m.sources.vol24h || m.sources.liquidity || '') ? 'GeckoTerminal' : 'DexScreener') + ' (the engine was rate-limited this time); they are not part of the signed engine response.</p>' : '');
+      '<div><span class="lbl">Price</span><span class="stat__v num" data-px>' + esc(F.usd(m.priceUsd)) + '</span><span class="stat__s">1h ' + ch(m.change1hPct) + ' · 24h ' + ch(m.change24hPct) + (mpn ? ' · main pool' : '') + '</span></div>' +
+      '<div><span class="lbl">Market cap</span><span class="stat__v num">' + esc(F.usd(m.mcapUsd)) + '</span><span class="stat__s">supply ' + esc(F.compact(Number(r.totalSupply))) + (m.trades != null ? ' · ' + esc(F.int(m.trades)) + ' Pons trades' : '') + '</span></div>' +
+      '<div><span class="lbl">Volume 24h</span><span class="stat__v num"' + (m.sources && m.sources.vol24h ? ' title="24 h volume from ' + esc(m.sources.vol24h) + (sc ? ', ' + esc(sc) : '') + '"' : '') + '>' + esc(F.usd(m.vol24hUsd)) + '</span>' + scS + '</div>' +
+      '<div><span class="lbl">Liquidity</span><span class="stat__v num">' + esc(F.usd(m.liquidityUsd)) + '</span>' + scS + '</div>' +
+      '<div><span class="lbl">Buys / sells 24h</span><span class="stat__v num"><span class="up">' + esc(F.int(tx.buys)) + '</span><small>/</small><span class="down">' + esc(F.int(tx.sells)) + '</span></span><span class="stat__s">' + (tx.buys != null && (tx.buys + tx.sells) ? esc(Math.round(tx.buys / (tx.buys + tx.sells) * 100)) + '% buys' + (sc ? ' · ' + esc(sc) : '') : 'no swaps counted') + '</span></div>' +
+      '</div>' + note + (/browser/.test(Object.values(m.sources || {}).join(' ')) ? '<p class="src mt16">Market numbers read in your browser from ' + (/gecko/.test(m.sources.vol24h || m.sources.liquidity || '') ? 'GeckoTerminal' : 'DexScreener') + (m.readBy === 'stale' ? ' (the engine\'s copy was over 5 minutes old)' : ' (the engine was rate-limited this time)') + '; they are not part of the signed engine response.</p>' : m.ageSec > 120 ? '<p class="src mt16">Market numbers are the engine\'s last good read, ' + esc(Math.round(m.ageSec / 60)) + ' min old (DexScreener rate-limits the engine at times).</p>' : '');
   }
+
   function pons(r) {
     const p = r.pons || {};
     if (p.isPons === false) return '<div class="pnl"><div class="pnl__hd"><h3>Pons truth panel</h3></div><div class="pnl__bd">' + SX.empty('Not a Pons launch', esc(p.note || 'Pons does not list this token.'), 'radar') + '</div></div>';
@@ -165,9 +174,9 @@
     say('<span class="p">›</span> ' + esc('$' + (r.symbol || '?')) + ' <span class="k">·</span> ' + esc(F.usd(r.market && r.market.mcapUsd)) + ' mcap <span class="k">·</span> exposed supply <b class="down">' + esc(F.pctU(r.metrics && r.metrics.exposedPct)) + '</b>');
     const res = $('[data-res]', out);
     res.innerHTML = head(r, opt) + A.partial(r, hUnread, 'holder balances unread') + marketRow(r) +
-      (opt.spynx ? '<div class="pnl mt16"><div class="pnl__hd"><h3>Chart</h3><span class="sp"></span><span class="pnl__meta">GeckoTerminal embed</span></div><div class="embed" data-embed>' + SX.skel(6) + '</div></div>' : '') +
+      (opt.spynx ? '<div class="pnl mt16"><div class="pnl__hd"><h3>Chart</h3><span class="sp"></span><span class="pnl__meta" data-pool-lbl data-gt>GeckoTerminal embed</span></div><div class="embed" data-embed>' + SX.skel(6) + '</div></div>' : '') +
       '<div class="g21 mt16"><div class="col">' +
-        (opt.spynx ? '' : '<div class="pnl"><div class="pnl__hd"><h3>Price</h3><span class="sp"></span><div class="seg chart__tf" data-tf><button type="button" data-v="minute:15" aria-pressed="true">15m</button><button type="button" data-v="hour:1" aria-pressed="false">1h</button><button type="button" data-v="hour:4" aria-pressed="false">4h</button></div></div><div class="pnl__bd"><div class="chart" data-chart>' + SX.skel(5) + '</div></div></div>') +
+        (opt.spynx ? '' : '<div class="pnl"><div class="pnl__hd"><h3>Price</h3><span class="pnl__meta" data-pool-lbl></span><span class="sp"></span><div class="seg chart__tf" data-tf><button type="button" data-v="minute:15" aria-pressed="true">15m</button><button type="button" data-v="hour:1" aria-pressed="false">1h</button><button type="button" data-v="hour:4" aria-pressed="false">4h</button></div></div><div class="pnl__bd"><div class="chart" data-chart>' + SX.skel(5) + '</div></div></div>') +
         '<div class="pnl"><div class="pnl__hd"><i class="ldot"></i><h3>Trades tape</h3><span class="sp"></span><span class="pnl__meta" data-tape-meta>GeckoTerminal · live</span></div><div class="pnl__bd" data-press></div><div class="tape" data-tape>' + SX.skel(6) + '</div></div>' +
         holders(r) +
       '</div><div class="col">' + pons(r) + exposure(r) + flags(r) +
@@ -194,6 +203,9 @@
       const em = $('[data-embed]', res); if (em) em.innerHTML = SX.empty('Chart appears once the pool exists', '', 'chart');
       return;
     }
+    // chart, tape and buy/sell pressure are ONE pool's (the main pool's): say which
+    const mpl = r.market && r.market.mainPool && r.market.pair === pool ? 'main pool (' + (r.market.mainPool.name || SX.poolName(r.market.mainPool)) + ')' : 'main pool (…' + pool.slice(-4) + ')';
+    res.querySelectorAll('[data-pool-lbl]').forEach((x) => { x.textContent = (x.hasAttribute('data-gt') ? 'GeckoTerminal · ' : '') + mpl; });
     const em = $('[data-embed]', res);
     if (em) em.innerHTML = '<iframe title="$SPYNX chart" src="https://www.geckoterminal.com/robinhood/pools/' + esc(pool) + '?embed=1&info=0&swaps=0&grayscale=0&light_chart=0" loading="lazy" allow="clipboard-write" referrerpolicy="no-referrer"></iframe>';
     let tf = 'minute:15';
@@ -204,7 +216,7 @@
       catch (e) { if (c.alive()) SX.fail(cbox, e, drawC); }
     };
     const drawT = async () => {
-      try { const d = await gt('/pools/' + pool + '/trades', 15000); if (c.alive()) { tape(tbox, pbox, d, r.symbol); $('[data-tape-meta]', res).textContent = 'GeckoTerminal · ' + F.utc(Date.now() / 1000); } }
+      try { const d = await gt('/pools/' + pool + '/trades', 15000); if (c.alive()) { tape(tbox, pbox, d, r.symbol); $('[data-tape-meta]', res).textContent = 'GeckoTerminal · ' + mpl + ' · ' + F.utc(Date.now() / 1000); } }
       catch (e) { if (c.alive()) SX.fail(tbox, e, drawT); }
     };
     const tfb = $('[data-tf]', res);
@@ -229,7 +241,7 @@
       const pull = async () => {
         try {
           const d = await SX.api('/api/feed?sort=volume&limit=12', { ttl: 20000 });
-          top.innerHTML = '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Token</th><th>Stage</th><th class="r">Mcap</th><th class="r">Vol 24h</th><th class="r">Tax</th><th></th></tr></thead><tbody>' + (d.items || []).map((x) => '<tr class="is-click" data-href="/radar/' + esc(x.ca) + '"><td class="t-l"><div class="tok">' + SX.art(x.artwork, x.symbol) + '<div><b>' + esc(x.name) + '</b><span>$' + esc(x.symbol) + '</span></div></div></td><td><span class="chip ' + (x.stage === 'graduated' ? 'chip--up' : 'chip--cy') + '">' + esc(x.stage) + '</span></td><td class="r">' + esc(F.usd(x.mcapUsd)) + '</td><td class="r ink">' + esc(F.usd(x.volUsd)) + '</td><td class="r">' + esc(F.bps(x.taxBps || 0)) + '</td><td class="r"><a class="go" href="/radar/' + esc(x.ca) + '">' + SX.icon('radar') + 'Radar</a></td></tr>').join('') + '</tbody></table></div>';
+          top.innerHTML = '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Token</th><th>Stage</th><th class="r">Mcap</th><th class="r">Vol 24h</th><th class="r">Tax</th><th></th></tr></thead><tbody>' + (d.items || []).map((x) => '<tr class="is-click" data-href="/radar/' + esc(x.ca) + '"><td class="t-l"><div class="tok">' + SX.art(x.artwork, x.symbol) + '<div><b>' + esc(x.name) + '</b><span>$' + esc(x.symbol) + '</span></div></div></td><td><span class="chip ' + (x.stage === 'graduated' ? 'chip--up' : 'chip--cy') + '">' + esc(x.stage) + '</span></td><td class="r">' + esc(F.usd(x.mcapUsd)) + '</td><td class="r ink"' + (x.volSource ? ' title="' + esc(x.volSource) + '"' : '') + '>' + esc(F.usd(x.volUsd)) + (x.volScope === 'main pool' ? ' <small class="dim">main pool</small>' : '') + '</td><td class="r">' + esc(F.bps(x.taxBps || 0)) + '</td><td class="r"><a class="go" href="/radar/' + esc(x.ca) + '">' + SX.icon('radar') + 'Radar</a></td></tr>').join('') + '</tbody></table></div>';
         } catch (e) { SX.fail(top, e, pull); }
       };
       c.every(30000, pull, true);

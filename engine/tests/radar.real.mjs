@@ -21,6 +21,14 @@ ok(j.market && (j.market.vol24hUsd == null || j.market.vol24hUsd <= (j.market.mc
 r = await call('GET', '/api/feed?sort=volume&limit=10');
 j = r.json || {};
 ok(r.status === 200 && (j.items || []).length > 0, 'feed volume answers', { status: r.status });
-ok((j.items || []).every((x) => x.volUsd == null || (x.volSource === 'dexscreener h24' && (!x.mcapUsd || x.volUsd <= x.mcapUsd * 50))), 'feed volUsd plausible + labelled', (j.items || []).map((x) => [x.symbol, x.mcapUsd, x.volUsd]));
-console.log((j.items || []).map((x) => '$' + x.symbol + ' mcap ' + Math.round(x.mcapUsd || 0) + ' vol24 ' + (x.volUsd == null ? '—' : Math.round(x.volUsd))).join('\n'));
+ok((j.items || []).every((x) => x.volUsd == null || (/^(dexscreener h24 · (\d+ pairs?|main pool \(.+\))|geckoterminal h24 · all pools)$/.test(x.volSource) && (!x.mcapUsd || x.volUsd <= x.mcapUsd * 50))), 'feed volUsd plausible + labelled', (j.items || []).map((x) => [x.symbol, x.mcapUsd, x.volUsd]));
+// PONS (≈30 pairs): the token pane sums every pair, the main pool is labelled next to it
+r = await call('GET', '/api/token?ca=0x39dbed3a2bd333467115de45665cc57f813c4571');
+j = r.json || {};
+const m = j.market || {};
+ok(r.status === 200 && m.volScope === 'all pairs' && m.pairs > 5 && m.mainPool && m.vol24hUsd > m.mainPool.vol24hUsd && m.liquidityUsd > m.mainPool.liquidityUsd && m.txns24h && m.txns24h.buys > m.mainPool.txns24h.buys, 'PONS market = all pairs summed, main pool labelled', { scope: m.volScope, pairs: m.pairs, vol: m.vol24hUsd, liq: m.liquidityUsd, tx: m.txns24h, main: m.mainPool, src: m.sources });
+console.log('PONS all pairs: vol ' + Math.round(m.vol24hUsd) + ' liq ' + Math.round(m.liquidityUsd) + ' txns ' + JSON.stringify(m.txns24h) + ' pairs ' + m.pairs + ' | main pool ' + (m.mainPool && m.mainPool.name) + ' vol ' + Math.round((m.mainPool || {}).vol24hUsd) + ' liq ' + Math.round((m.mainPool || {}).liquidityUsd) + ' txns ' + JSON.stringify((m.mainPool || {}).txns24h));
+r = await call('GET', '/api/feed?sort=volume&limit=10');
+j = r.json || {};
+console.log((j.items || []).map((x) => '$' + x.symbol + ' mcap ' + Math.round(x.mcapUsd || 0) + ' vol24 ' + (x.volUsd == null ? '—' : Math.round(x.volUsd)) + ' · ' + x.volSource).join('\n'));
 process.exit(bad ? 1 : 0);

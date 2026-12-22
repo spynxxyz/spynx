@@ -143,8 +143,8 @@ async function rhTokens(cx, addr, notes, given, errs = []) {
   if (pons) for (const it of items) if (it.priceUsd == null) { const p = pons.items.find((x) => lowAddr(x.address) === it.address); if (p && fnum(p.priceUsd)) { it.priceUsd = fnum(p.priceUsd); it.priceSource = 'pons'; } }
   const need = items.filter((x) => x.priceUsd == null).map((x) => x.address).slice(0, 30);
   if (need.length && budgetLeft(cx) > 6) {
-    const d = await dexTokens(cx, need).catch((e) => { errs.push('Token prices: DexScreener could not be read (' + String(e.message || e).slice(0, 60) + '); ' + need.length + ' token(s) have no USD value.'); return {}; });
-    for (const it of items) { const p = d[it.address]; if (it.priceUsd == null && p && p.priceUsd && p.liquidityUsd >= 1000) { it.priceUsd = p.priceUsd; it.priceSource = p.src || 'dexscreener'; } }
+    const d = await dexTokens(cx, need, { pairs: 0 }).catch((e) => { errs.push('Token prices: DexScreener could not be read (' + String(e.message || e).slice(0, 60) + '); ' + need.length + ' token(s) have no USD value.'); return {}; });
+    for (const it of items) { const p = d[it.address]; if (it.priceUsd == null && p && p.priceUsd && (p.mainPool ? p.mainPool.liquidityUsd : p.liquidityUsd) >= 1000) { it.priceUsd = p.priceUsd; it.priceSource = p.priceSrc || 'dexscreener'; } }
   }
   for (const it of items) it.valueUsd = it.priceUsd != null ? round(Number(it.balance) * it.priceUsd, 2) : null;
   items.sort((a, b) => (b.valueUsd || 0) - (a.valueUsd || 0));

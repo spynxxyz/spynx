@@ -69,43 +69,73 @@
 
   /* ───────── market data read in the browser (QA #1) ─────────
      DexScreener and GeckoTerminal rate-limit the engine's shared Cloudflare egress at times (HTTP 429 / 1015). When the
-     engine says so (feed: volUnread, token: a "Market data:" error), the page asks DexScreener (then GeckoTerminal) itself,
+     engine says so (feed: volUnread, token: a "Market data:" error), the page asks DexScreener / GeckoTerminal itself (one token:
+     every DexScreener pair summed; many tokens: GeckoTerminal's token totals, else DexScreener's main pools, labelled),
      from the visitor's own connection, and labels those numbers "read in your browser". Same 50× mcap plausibility guard. */
   const MK = new Map();
   const mnum = (v) => { const n = Number(v); return v == null || v === '' || !isFinite(n) ? null : n; };
   const plaus = (v, mcap) => (v == null || !isFinite(v) || v < 0) ? null : (mcap > 0 && v > mcap * 50 ? null : v);
   const tmo = (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
+  // a pool's short name, for "main pool (uniswap …26ba)"
+  SX.poolName = (mp) => (mp && mp.pair ? (mp.dex || 'pool') + ' …' + String(mp.pair).slice(-4) : '');
+  // what a volume / liquidity number covers: "all 22 pairs" | "its only pair" | "all pools" | "main pool (uniswap …26ba)"
+  SX.scope = (o) => !o || !o.volScope ? '' : o.volScope === 'all pairs' ? (o.pairs === 1 ? 'its only pair' : 'all ' + o.pairs + ' pairs') : o.volScope === 'main pool' ? 'main pool' + (o.mainPool ? ' (' + (typeof o.mainPool === 'string' ? o.mainPool : SX.poolName(o.mainPool)) + ')' : '') : o.volScope;
+  const pairRow = (p) => ({ priceUsd: mnum(p.priceUsd), change1hPct: mnum(p.priceChange && p.priceChange.h1), change24hPct: mnum(p.priceChange && p.priceChange.h24),
+    mcapUsd: mnum(p.marketCap), fdvUsd: mnum(p.fdv), pool: { pair: String(p.pairAddress || '').toLowerCase() || null, dex: p.dexId || null, liquidityUsd: mnum(p.liquidity && p.liquidity.usd),
+      vol24hUsd: mnum(p.volume && p.volume.h24), txns24h: p.txns && p.txns.h24 ? { buys: p.txns.h24.buys, sells: p.txns.h24.sells } : null, url: p.url || null } });
+  const getJ = async (u) => { const r = await fetch(u, { headers: { accept: 'application/json' }, signal: tmo(5000) }); if (!r.ok) throw new Error(u.split('/')[2] + ' ' + r.status); return r.json(); };
+  const gtTotals = async (list, out) => {
+    const j = await getJ('https://api.geckoterminal.com/api/v2/networks/robinhood/tokens/multi/' + list.join(','));
+    for (const t of (j && j.data) || []) {
+      const at = (t && t.attributes) || {}, a = String(at.address || '').toLowerCase();
+      if (!a) continue;
+      out[a] = { src: 'geckoterminal', volScope: 'all pools', pairs: null, priceUsd: mnum(at.price_usd), liquidityUsd: mnum(at.total_reserve_in_usd), vol24hUsd: mnum(at.volume_usd && at.volume_usd.h24),
+        change1hPct: null, change24hPct: null, mcapUsd: mnum(at.market_cap_usd), fdvUsd: mnum(at.fdv_usd), txns24h: null, mainPool: null, dex: null,
+        url: 'https://www.geckoterminal.com/robinhood/tokens/' + a, pair: null };
+    }
+  };
+  // one token: every Robinhood Chain pair (base or quote, each once) summed; price/change from the most liquid pair
+  const dexAll = async (a, out) => {
+    const j = await getJ('https://api.dexscreener.com/token-pairs/v1/robinhood/' + a);
+    if (!Array.isArray(j)) throw new Error('dexscreener');
+    const seen = new Set(); let n = 0, v = 0, l = 0, tb = 0, ts = 0, tx = false, best = null;
+    for (const p of j) {
+      if (!p || (p.chainId && p.chainId !== 'robinhood')) continue;
+      const id = String(p.pairAddress || '').toLowerCase(), b = String((p.baseToken && p.baseToken.address) || '').toLowerCase(), q = String((p.quoteToken && p.quoteToken.address) || '').toLowerCase();
+      if (!id || seen.has(id) || (b !== a && q !== a)) continue;
+      seen.add(id); n++;
+      v += mnum(p.volume && p.volume.h24) || 0; l += mnum(p.liquidity && p.liquidity.usd) || 0;
+      const h = p.txns && p.txns.h24;
+      if (h) { tx = true; const bu = mnum(h.buys) || 0, se = mnum(h.sells) || 0; if (b === a) { tb += bu; ts += se; } else { tb += se; ts += bu; } }
+      if (b === a && (!best || (mnum(p.liquidity && p.liquidity.usd) || 0) > (mnum(best.liquidity && best.liquidity.usd) || 0))) best = p;
+    }
+    if (!n) return;
+    const m = best ? pairRow(best) : { pool: null };
+    out[a] = { src: 'dexscreener', volScope: 'all pairs', pairs: n, vol24hUsd: v, liquidityUsd: l, txns24h: tx ? { buys: tb, sells: ts } : null,
+      priceUsd: m.priceUsd != null ? m.priceUsd : null, change1hPct: m.change1hPct != null ? m.change1hPct : null, change24hPct: m.change24hPct != null ? m.change24hPct : null,
+      mcapUsd: m.mcapUsd || null, fdvUsd: m.fdvUsd || null, mainPool: m.pool, pair: m.pool && m.pool.pair, dex: m.pool && m.pool.dex, url: m.pool && m.pool.url };
+  };
+  // many tokens, DexScreener's batch: one pair per token, so its numbers are the main pool only (labelled)
+  const dexMain = async (list, out) => {
+    const j = await getJ('https://api.dexscreener.com/tokens/v1/robinhood/' + list.join(','));
+    if (!Array.isArray(j)) throw new Error('dexscreener');
+    for (const p of j) {
+      const a = p && p.baseToken && String(p.baseToken.address || '').toLowerCase();
+      if (!a || out[a]) continue;
+      const m = pairRow(p);
+      out[a] = { src: 'dexscreener', volScope: 'main pool', pairs: null, vol24hUsd: m.pool.vol24hUsd, liquidityUsd: m.pool.liquidityUsd, txns24h: m.pool.txns24h,
+        priceUsd: m.priceUsd, change1hPct: m.change1hPct, change24hPct: m.change24hPct, mcapUsd: m.mcapUsd, fdvUsd: m.fdvUsd, mainPool: m.pool, pair: m.pool.pair, dex: m.pool.dex, url: m.pool.url };
+    }
+  };
   SX.mkt = async (cas) => {
     const list = [...new Set((cas || []).filter((a) => /^0x[0-9a-fA-F]{40}$/.test(a)).map((a) => a.toLowerCase()))].slice(0, 30);
     if (!list.length) return {};
     const k = list.join(','), hit = MK.get(k);
     if (hit && Date.now() - hit.t < 30000) return hit.v;
     const out = {};
-    try {
-      const r = await fetch('https://api.dexscreener.com/tokens/v1/robinhood/' + k, { headers: { accept: 'application/json' }, signal: tmo(5000) });
-      const j = r.ok ? await r.json() : null;
-      if (!Array.isArray(j)) throw new Error('dexscreener ' + r.status);
-      for (const p of j) {
-        const a = p && p.baseToken && String(p.baseToken.address || '').toLowerCase();
-        if (!a) continue;
-        const liq = mnum(p.liquidity && p.liquidity.usd) || 0;
-        if (!out[a] || liq > (out[a].liquidityUsd || 0)) out[a] = { src: 'dexscreener', priceUsd: mnum(p.priceUsd), liquidityUsd: liq, vol24hUsd: mnum(p.volume && p.volume.h24),
-          change1hPct: mnum(p.priceChange && p.priceChange.h1), change24hPct: mnum(p.priceChange && p.priceChange.h24), mcapUsd: mnum(p.marketCap), fdvUsd: mnum(p.fdv),
-          txns24h: p.txns && p.txns.h24 ? { buys: p.txns.h24.buys, sells: p.txns.h24.sells } : null, dex: p.dexId || null, url: p.url || null, pair: p.pairAddress || null };
-      }
-    } catch (e) {
-      try {
-        const r = await fetch('https://api.geckoterminal.com/api/v2/networks/robinhood/tokens/multi/' + k, { headers: { accept: 'application/json' }, signal: tmo(5000) });
-        const j = r.ok ? await r.json() : null;
-        for (const t of (j && j.data) || []) {
-          const at = (t && t.attributes) || {}, a = String(at.address || '').toLowerCase();
-          if (!a) continue;
-          out[a] = { src: 'geckoterminal', priceUsd: mnum(at.price_usd), liquidityUsd: mnum(at.total_reserve_in_usd), vol24hUsd: mnum(at.volume_usd && at.volume_usd.h24),
-            change1hPct: null, change24hPct: null, mcapUsd: mnum(at.market_cap_usd), fdvUsd: mnum(at.fdv_usd), txns24h: null, dex: null,
-            url: 'https://www.geckoterminal.com/robinhood/tokens/' + a, pair: null };
-        }
-      } catch (e2) {}
-    }
+    // one token: DexScreener all pairs, else GeckoTerminal's token total; many: GeckoTerminal's token totals, else DexScreener main pools
+    const steps = list.length === 1 ? [() => dexAll(list[0], out), () => gtTotals(list, out)] : [() => gtTotals(list, out), () => dexMain(list.filter((a) => !out[a]), out)];
+    for (const st of steps) { try { await st(); } catch (e) {} if (list.every((a) => out[a])) break; }
     MK.set(k, { t: Date.now(), v: out });
     return out;
   };
@@ -120,7 +150,8 @@
         const q = m[String(x.ca).toLowerCase()];
         if (!q) continue;
         x.volUsd = plaus(q.vol24hUsd, x.mcapUsd != null ? x.mcapUsd : q.mcapUsd);
-        if (x.volUsd != null) { x.volSource = q.src + ' h24, read in your browser'; n++; }
+        x.volScope = x.volUsd != null ? q.volScope : null; x.pairs = q.pairs; x.liqUsd = q.liquidityUsd; x.mainPool = q.mainPool ? SX.poolName(q.mainPool) : null;
+        if (x.volUsd != null) { x.volSource = q.src + ' h24 · ' + SX.scope(x) + ', read in your browser'; n++; }
         if (x.change24hPct == null) x.change24hPct = q.change24hPct;
       }
       if (n) {
@@ -129,9 +160,11 @@
       }
       return;
     }
-    if (/^\/api\/token\b/.test(path) && d.market && d.ca && Array.isArray(d.errors) && d.errors.some((e) => /^Market data:/.test(e))) {
+    // token: also when the engine's copy is over 5 min old (its egress rate-limited for a while): one fresh all-pairs read from this browser
+    const mkErr = Array.isArray(d.errors) && d.errors.some((e) => /^Market data:/.test(e)), mkOld = d.market && d.market.ageSec > 300;
+    if (/^\/api\/token\b/.test(path) && d.market && d.ca && (mkErr || mkOld)) {
       const q = (await SX.mkt([d.ca]))[String(d.ca).toLowerCase()];
-      if (!q) return;
+      if (!q || (mkOld && !mkErr && q.volScope === 'main pool')) return;
       const m = d.market;
       const src = q.src + ' (read in your browser)';
       m.sources = m.sources || {};
@@ -139,14 +172,16 @@
       if (m.mcapUsd == null && (q.mcapUsd || q.fdvUsd)) { m.mcapUsd = q.mcapUsd || q.fdvUsd; m.sources.mcap = src; }
       m.vol24hUsd = plaus(q.vol24hUsd, m.mcapUsd != null ? m.mcapUsd : q.mcapUsd);
       m.sources.vol24h = m.vol24hUsd != null ? src : null;
-      m.liquidityUsd = q.liquidityUsd; m.sources.liquidity = q.liquidityUsd != null ? src : null;
+      m.liquidityUsd = m.liqUsd = q.liquidityUsd; m.sources.liquidity = q.liquidityUsd != null ? src : null;
+      m.volScope = q.volScope; m.pairs = q.pairs; m.mainPool = q.mainPool ? Object.assign({ name: SX.poolName(q.mainPool) }, q.mainPool) : null;
       m.change1hPct = q.change1hPct; m.change24hPct = q.change24hPct; m.txns24h = q.txns24h;
       m.pair = q.pair; m.dex = q.dex; m.dexUrl = q.url;
       d.errors = d.errors.filter((e) => !/^Market data:/.test(e));
       d.partial = d.errors.length > 0;
-      d.notes = (d.notes || []).concat('Market numbers were read in your browser from ' + (q.src === 'geckoterminal' ? 'GeckoTerminal' : 'DexScreener') + ' (the engine was rate-limited); they are not part of the signed engine response.');
+      m.ageSec = 0; m.readBy = mkErr ? 'rate-limited' : 'stale';
+      d.notes = (d.notes || []).concat('Market numbers were read in your browser from ' + (q.src === 'geckoterminal' ? 'GeckoTerminal' : 'DexScreener') + (mkErr ? ' (the engine was rate-limited)' : ' (the engine\'s copy was over 5 minutes old)') + '; they are not part of the signed engine response.');
       if (m.liquidityUsd != null && m.liquidityUsd < 5000 && !(d.flags || []).some((f) => f.code === 'thin_liquidity'))
-        (d.flags = d.flags || []).push({ code: 'thin_liquidity', level: 'warn', text: 'Liquidity is under $5,000 (' + (q.src === 'geckoterminal' ? 'GeckoTerminal' : 'DexScreener') + ', read in your browser).' });
+        (d.flags = d.flags || []).push({ code: 'thin_liquidity', level: 'warn', text: 'Liquidity is under $5,000 (' + (q.src === 'geckoterminal' ? 'GeckoTerminal' : 'DexScreener') + ', ' + SX.scope(m) + ', read in your browser).' });
     }
   }
 

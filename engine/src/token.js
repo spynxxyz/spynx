@@ -28,7 +28,18 @@ async function apiToken(cx, url) {
   if (given.length > 60) throw new E(400, 'bad_request', 'At most 60 holder addresses.');
   const givenAddrs = [...new Set(given.map((a) => checkAddress(a, 'holder address')))];
   const key = 'token|' + ca + (givenAddrs.length ? '|' + givenAddrs.join(',') : '');
-  return cached(key, 20000, () => tokenFresh(cx, ca, givenAddrs));
+  const r = await cached(key, 20000, () => tokenFresh(cx, ca, givenAddrs));
+  // keep the last full Radar run per CA (holders came from a browser, every balance and key was re-read here) for the Telegram /radar
+  if (givenAddrs.length && Array.isArray(r.holders) && r.holders.length && !r.partial && cx.env.DB && cx.ctx && cx.ctx.waitUntil) cx.ctx.waitUntil(radarKeep(cx.env, r).catch(() => {}));
+  return r;
+}
+async function radarKeep(env, r) {
+  const k = 'radarkeep|' + r.ca, hit = memo.get(k);
+  if (hit && Date.now() < hit.exp) return;   // at most one write per CA per 5 min per isolate
+  memo.set(k, { v: 1, exp: Date.now() + 300000 });
+  const m = r.metrics || {};
+  const top = r.holders.slice(0, 5).map((h) => ({ pct: h.pct, label: (h.labels || [])[0] || null, status: h.status || null }));
+  await metaSet(env, 'radar|' + r.ca, JSON.stringify({ exposedPct: m.exposedPct, listedPct: m.listedPct, top10PctExPools: m.top10PctExPools, poolsAndLockersPct: m.poolsAndLockersPct, holders: r.holders.length, top }));
 }
 
 // [code, name(), symbol(), decimals(), totalSupply()]: getCode + one Multicall3 request; a plain batch as fallback.
@@ -78,14 +89,19 @@ async function tokenFresh(cx, ca, givenAddrs) {
   const market = {
     priceUsd: (L && L.priceUsd) ?? (dex && dex.priceUsd) ?? null,
     mcapUsd: (L && L.mcapUsd) ?? (dex && (dex.mcapUsd || dex.fdvUsd)) ?? null,
+    // vol24hUsd, liquidityUsd (= liqUsd) and txns24h: summed over all the token's pairs; volScope 'all pairs' (pairs = how many),
+    // 'all pools' (GeckoTerminal token total) or 'main pool' (only the most liquid pair was read so far)
     vol24hUsd: dex ? plausibleVol(dex.vol24hUsd, (L && L.mcapUsd) ?? dex.mcapUsd ?? dex.fdvUsd) : null,
-    liquidityUsd: dex ? dex.liquidityUsd : null,
-    change1hPct: dex ? dex.change1hPct : null, change24hPct: dex ? dex.change24hPct : null,
-    txns24h: dex ? dex.txns24h : null, trades: L ? L.trades : null,
+    volScope: dex ? dex.volScope : null, pairs: dex ? dex.pairs : null,
+    liquidityUsd: dex ? dex.liquidityUsd : null, liqUsd: dex ? dex.liquidityUsd : null,
+    change1hPct: dex ? dex.change1hPct : null, change24hPct: dex ? dex.change24hPct : null,   // price change: main pool (most liquid pair)
+    txns24h: dex ? dex.txns24h : null, trades: L ? L.trades : null, ageSec: dex ? dex.ageSec : null,   // ageSec: how old the volume numbers are (last good read, ≤ 30 min)
+    mainPool: dex ? dex.mainPool : null,   // the most liquid pair alone: { pair, dex, liquidityUsd, vol24hUsd, txns24h, url }
     pair: dex ? dex.pair : null, dex: dex ? dex.dex : null, dexUrl: dex ? dex.url : null,
     chart: 'https://www.geckoterminal.com/robinhood/tokens/' + ca,
-    sources: { price: L && L.priceUsd != null ? 'pons' : dex ? dex.src : null, mcap: L && L.mcapUsd != null ? 'pons' : dex ? dex.src : null,
-      vol24h: dex && dex.vol24hUsd != null ? dex.src : null, liquidity: dex && dex.liquidityUsd != null ? dex.src : null },
+    sources: { price: L && L.priceUsd != null ? 'pons' : dex && dex.priceSrc ? dex.priceSrc + ' ' + dex.priceScope : null, mcap: L && L.mcapUsd != null ? 'pons' : dex ? dex.priceSrc : null,
+      vol24h: dex && dex.vol24hUsd != null ? dex.src : null, liquidity: dex && dex.liquidityUsd != null ? dex.src : null,
+      change: dex && dex.change24hPct != null ? dex.priceSrc + ' main pool' : null, scope: dex ? mktLabel(dex) : null },
   };
 
   // ---- holders ----
@@ -165,7 +181,7 @@ async function tokenFresh(cx, ca, givenAddrs) {
   if (ponsPanel.buyback && ponsPanel.buyback.enabled) flag('buyback', 'info', 'Pons buyback is enabled for this token.');
   if (metrics.deployerPct != null && metrics.deployerPct >= 5) flag('deployer_share', 'warn', 'The deployer holds ' + metrics.deployerPct + '% of supply.');
   if (metrics.top10PctExPools != null && metrics.top10PctExPools >= 50) flag('concentration', 'warn', 'The 10 largest holders outside pools and lockers hold ' + metrics.top10PctExPools + '% of supply.');
-  if (market.liquidityUsd != null && market.liquidityUsd < 5000) flag('thin_liquidity', 'warn', 'Liquidity is under $5,000 (' + (market.sources.liquidity === 'geckoterminal' ? 'GeckoTerminal' : 'DexScreener') + ').');
+  if (market.liquidityUsd != null && market.liquidityUsd < 5000) flag('thin_liquidity', 'warn', (market.volScope === 'main pool' ? 'Main pool liquidity' : 'Liquidity') + ' is under $5,000 (' + (market.sources.liquidity === 'geckoterminal' ? 'GeckoTerminal, all pools' : market.volScope === 'all pairs' ? 'DexScreener, all ' + market.pairs + (market.pairs === 1 ? ' pair' : ' pairs') : 'DexScreener, main pool' + (market.mainPool ? ' ' + market.mainPool.name : '')) + ').');
   if (metrics.exposedPct != null && metrics.exposedPct >= 50) flag('exposed_supply', 'info', metrics.exposedPct + '% of supply sits in wallets whose public key is on-chain (quantum-exposed).');
   if (!holders) flag('holders_unread', 'info', givenAddrs.length ? 'Holder balances could not be read from Robinhood Chain RPC right now (see errors); try again.' : 'Holder list not read by the engine; the site can read it in the browser (see API.md, browser fallback).');
   else if (holdersUnread.length) flag('holders_partial', 'info', holdersUnread.length + ' of the listed holders could not be read right now (holdersUnread); the table shows the rest.');
@@ -181,7 +197,7 @@ async function tokenFresh(cx, ca, givenAddrs) {
 }
 
 // ---------------- Launch Feed ----------------
-const FEED_FILTERS = 'stage (curve|graduated), quote (eth|other), maxTax (bps), minVol (USD, 24 h volume: DexScreener, GeckoTerminal fallback), minMcap (USD), q (search)';
+const FEED_FILTERS = 'stage (curve|graduated), quote (eth|other), maxTax (bps), minVol (USD, 24 h volume summed over all pairs: DexScreener, GeckoTerminal fallback; volScope says when it is the main pool only), minMcap (USD), q (search)';
 async function apiFeed(cx, url) {
   const sp = url.searchParams;
   const sort = ['new', 'volume', 'mcap'].includes(sp.get('sort')) ? sp.get('sort') : 'new';
@@ -192,7 +208,7 @@ async function apiFeed(cx, url) {
   const L = await ponsList(cx, { sort, cursor, q });
   let src = L.items;
   // Movers: Pons's own volume ranking is not a 24 h ranking, so the candidates are its volume list plus the top 40 by market cap,
-  // ranked by 24 h volume (DexScreener, GeckoTerminal fallback)
+  // ranked by 24 h volume over all pairs (DexScreener, GeckoTerminal fallback; nulls last)
   if (sort === 'volume' && !cursor && !q) {
     const M = await ponsList(cx, { sort: 'mcap' }).catch(() => null);
     if (M) { const seen = new Set(src.map((x) => lowAddr(x.address || ''))); src = src.concat(M.items.filter((x) => !seen.has(lowAddr(x.address || '')))); }

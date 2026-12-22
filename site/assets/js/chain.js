@@ -141,7 +141,7 @@
     // our own usage counters show only once they mean something (same thresholds as the home tiles)
     if (e.scans != null && e.scans >= 50) it('WALLETS SCANNED', esc(F.int(e.scans)));
     if (e.bindings != null && e.bindings >= 10) it('Q-BINDS', esc(F.int(e.bindings)), '', '/registry');
-    (e.movers || []).slice(0, 8).forEach((m) => it('$' + String(m.symbol || '').slice(0, 12), esc(F.usd(m.mcapUsd)) + (m.volUsd == null ? '' : ' <span class="dim">24h vol ' + esc(F.usd(m.volUsd)) + '</span>'), '', SX.tokHref(m.ca)));
+    (e.movers || []).slice(0, 8).forEach((m) => it('$' + String(m.symbol || '').slice(0, 12), esc(F.usd(m.mcapUsd)) + (m.volUsd == null ? '' : ' <span class="dim">24h vol ' + esc(F.usd(m.volUsd)) + (m.volScope === 'main pool' ? ' main pool' : '') + '</span>'), '', SX.tokHref(m.ca)));
     if (stats) {
       if (stats.transactions_today) it('TXS / DAY', esc(F.int(Number(stats.transactions_today))) + ' <span class="dim">Blockscout daily</span>');
       if (stats.average_block_time) it('AVG BLOCK', esc((Number(stats.average_block_time) / 1000).toFixed(2)) + 's');

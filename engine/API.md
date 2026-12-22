@@ -143,11 +143,18 @@ Browser equivalent, no engine needed: `SpynxRecover.fromRpcTx(await SpynxRecover
     "createdAt": 1788363425, "graduatedAt": 1788363425, "launchedBlock": 52687031, "factory": "0x…", "curve": "0x…", "pool": null, "poolId": "0x…",
     "progress": null, "raisedQuote": 0, "thresholdQuote": 4.2, "whitelisted": true, "readAt": 1797881500, "source": "https://ponsfamily.com/api/launches/0x…"
   },                                   // not a Pons token: { "isPons": false, "url": null, "note": "…" } (isPons null = Pons unreadable now)
-  "market": { "priceUsd": 0.0129, "mcapUsd": 12935793, "vol24hUsd": 17226,   // vol24hUsd: 24 h volume from DexScreener (h24), or GeckoTerminal when DexScreener rate-limits the engine; null when missing or > 50× mcap; market.sources names the source
-              "liquidityUsd": 255911, "change1hPct": -0.64, "change24hPct": -8.62,
-              "txns24h": { "buys": 89, "sells": 103 }, "trades": 102794, "pair": "0x…", "dex": "uniswap", "dexUrl": "https://dexscreener.com/…",
+  "market": { "priceUsd": 0.0129, "mcapUsd": 12935793,
+              // TOKEN TOTALS over all the token's Robinhood Chain pairs (DexScreener /token-pairs: every pair where the token is base or
+              // quote, each pair once; buys/sells swapped on pairs where it is the quote). volScope: "all pairs" (pairs = how many),
+              // "all pools" (GeckoTerminal token total, fallback; pairs null) or "main pool" (only the most liquid pair read so far)
+              "vol24hUsd": 6193621, "volScope": "all pairs", "pairs": 22,   // null when missing or > 50× mcap
+              "liquidityUsd": 3808490, "liqUsd": 3808490, "txns24h": { "buys": 15479, "sells": 15524 },
+              // price change (and DexScreener's price when Pons has none): the main pool = the most liquid pair, labelled
+              "change1hPct": -0.64, "change24hPct": -8.62,
+              "mainPool": { "name": "uniswap …26ba", "pair": "0x10cc…26ba", "dex": "uniswap", "liquidityUsd": 1493667, "vol24hUsd": 195511, "txns24h": { "buys": 840, "sells": 763 }, "url": "https://dexscreener.com/…" },
+              "trades": 102794, "ageSec": 12, "pair": "0x…", "dex": "uniswap", "dexUrl": "https://dexscreener.com/…",   // pair/dex/dexUrl = the main pool; ageSec = age of the volume numbers
               "chart": "https://www.geckoterminal.com/robinhood/tokens/0x…",
-              "sources": { "price": "pons", "mcap": "pons", "vol24h": "dexscreener", "liquidity": "dexscreener" } },
+              "sources": { "price": "pons", "mcap": "pons", "vol24h": "dexscreener", "liquidity": "dexscreener", "change": "dexscreener main pool", "scope": "dexscreener h24 · 22 pairs" } },
   "holders": [ { "rank": 1, "address": "0x…", "balance": "123.4", "pct": 12.3456, "labels": ["pool"], "name": null,
                  "kind": "contract", "nonce": 1, "status": "CONTRACT", "url": "…" } ],     // null when not read (no list given and Blockscout blocked, or no given balance readable: see errors); [] when none of the given addresses holds it; ≤ 50 rows, largest first
   // labels: burn | token-contract | pons-curve | pool | locker | deployer | fee-recipient | contract | 7702-delegated
@@ -167,19 +174,28 @@ Browser equivalent, no engine needed: `SpynxRecover.fromRpcTx(await SpynxRecover
 ```
 `404 not_a_token` when there is no contract at `ca` (or it has no `totalSupply()` and Pons does not know it).
 `pons.isPons` is `false` only when Pons itself answers "Unknown token."; if Pons cannot be read, `isPons` is `null`, `errors` says why, and the flag is `pons_unread` (never a false "not on Pons").
-`market.pair` is DexScreener's pair id (null when the data came from GeckoTerminal) (Uniswap v4 pools are 32-byte ids, not addresses).
+`market.pair` is the main pool's DexScreener pair id (null when the data came from GeckoTerminal) (Uniswap v4 pools are 32-byte ids, not addresses).
+Any single-pool number is labelled: `market.mainPool` (`name` = "<dex> …<last4>") holds the main pool's own volume, liquidity and buys/sells next to the token totals; the Radar shows them as "main pool (uniswap …26ba)".
 
 ## 7. `GET /api/feed?sort=new|volume|mcap&limit=1..40[&cursor=][&q=][&stage=curve|graduated][&quote=eth|other][&maxTax=bps][&minVol=usd][&minMcap=usd]` — Launch Feed
 ```jsonc
 { "sort": "new", "count": 40, "pageSize": 40, "filtered": 0, "nextCursor": "1797875917.0xfc7f…",   // pass back as cursor= for the next (older) page
   "quoteUsd": 1474.75, "source": "https://ponsfamily.com/api/launches", "cachedAt": 1797881450, "ts": 1797881452, "filters": "…",
-  "volUnread": false,   // true = DexScreener AND GeckoTerminal both refused the engine this time (shared Cloudflare egress is rate-limited at times): volUsd is null for that reason, not because there is no volume. The site then reads DexScreener in the browser and labels it.
+  "volUnread": false,   // true only when DexScreener AND GeckoTerminal refused the engine AND no last good value exists for any listed token (volUsd null for that reason). The site then reads DexScreener in the browser for display only.
+  // Market cache: main pools are read in batches of ≤ 30 CAs (DexScreener /tokens/v1 returns ONE pair per token), each CA at most once a minute;
+  // all-pairs totals (DexScreener /token-pairs, one call per token, ≤ 8 per request, one after another and stopping at the first refusal, heaviest first; for the feed they run after the response) every 90 s for tokens with
+  // several pairs and every 15 min for tokens with one (the batch keeps that one pair current); GeckoTerminal's token totals stand in when DexScreener refuses
+  // (after 5 min without a DexScreener total). A 429/1015 puts that source on backoff for the Cloudflare location (Retry-After, else 30 s doubling to 2 min);
+  // the last good value per CA is kept in D1 and served up to 30 min old. volAgeSec (feed) / market.ageSec (token) = how old that value is. Browser reads never enter this cache.
   "items": [ {
     "ca": "0x7ceb…c6c5", "name": "1M Robin", "symbol": "1MROBIN", "artwork": "https://ipfs.io/ipfs/bafy…",   // ipfs:// → https://ipfs.io/ipfs/
     "stage": "graduated", "protocol": "v2", "createdAt": 1797881427, "ageSec": 25, "graduatedAt": 1797881427, "lastTradeAt": 1797881427,
-    "priceUsd": 0.00000258, "mcapUsd": 2580.43, "volUsd": 44.24, "volSource": "dexscreener h24", "change24hPct": -3.1, "trades": 1,
-    // volUsd = 24 h volume from DexScreener (h24), GeckoTerminal as fallback (volSource says which); null when neither has the token yet or the figure is not believable (> 50× mcap).
-    // Pons's own volumeUsd is never passed through: it is not a 24 h figure. sort=volume ranks Pons's volume list plus the top 40 by mcap by volUsd.
+    "priceUsd": 0.00000258, "mcapUsd": 2580.43, "volUsd": 44.24, "volScope": "all pairs", "pairs": 2, "liqUsd": 3120.5, "volSource": "dexscreener h24 · 2 pairs", "volAgeSec": 12,
+    "mainPool": "uniswap …26ba", "change24hPct": -3.1, "changeSource": "dexscreener main pool", "trades": 1,
+    // volUsd / liqUsd = 24 h volume / liquidity summed over all the token's Robinhood Chain pairs (DexScreener), GeckoTerminal's token total as fallback
+    // (volScope "all pools"); volScope "main pool" (volSource "dexscreener h24 · main pool (uniswap …26ba)") until the all-pairs read of that token arrives.
+    // null when neither has the token yet or the figure is not believable (> 50× mcap). change24hPct is the main pool's.
+    // Pons's own volumeUsd is never passed through: it is not a 24 h figure. sort=volume ranks Pons's volume list plus the top 40 by mcap by volUsd (nulls last).
     "progress": null, "raisedQuote": null, "thresholdQuote": null,
     "taxBps": 250, "buyback": { "enabled": false, "lockedPct": null },
     "quote": { "symbol": "ETH", "address": "0x0000…", "isNative": true, "decimals": 18 },
@@ -291,6 +307,17 @@ curl -s -X POST $B/api/pick -H 'content-type: application/json' -d '{"n":0,"entr
 curl -s $B/api/registry
 curl -s $B/api/stats
 ```
+
+## 16. Telegram helper @spynxxyz_bot (src/tg.js)
+- `POST /api/tg/hook` — Telegram only: header `X-Telegram-Bot-Api-Secret-Token` must equal `TG_SECRET` (else 403); answers `ok` at once, work runs in `waitUntil`.
+- `GET /api/tg/setup` — admin (`Authorization: Bearer ADMIN_KEY`): setWebhook (url https://spynx.xyz/api/tg/hook, secret, allowed_updates message/callback_query/chat_member/my_chat_member, old queue dropped the first time), setMyCommands, descriptions → `{ ok, webhook: { url, pending, lastError, allowedUpdates }, ai }`.
+- `GET /api/tg/preview?q=` — admin: the reply the bot would send for `/command args` or a question, without sending.
+- Commands: `/scan 0x…` (grade, value at risk, link /scan/<addr>), `/radar 0x…|Pons link` (Pons panel, market: volume and liquidity over all pairs with the scope named, exposed % from the last browser Radar run ≤ 24 h, link), `/seed`, `/stats` (block, Pons launches 1 h, Q-Seed; wallets scanned ≥ 50 and Q-Binds ≥ 10 only), `/price` `/ca` `/buy` ("CA coming soon" until config.js has the CA; then Pons link + 24 h volume and liquidity summed over all pairs, "(all N pairs, DexScreener)", 24 h change labelled "(main pool)"), `/links`, `/help`.
+- CA and links come from the site's `config.js` (read through ASSETS, cached 60 s): X only once `links.x` is set; group = t.me/spynxchat (`TG_GROUP`).
+- Group: join → muted until "I'm human"; bots added by non-admins banned; other groups left. Non-admin messages with an outside link, a foreign address (allowed as /scan or /radar argument and inside spynx.xyz links) or DM/wallet bait are deleted (notice removed after 30 s; 2nd strike = 24 h mute). Whitelist: spynx.xyz, t.me/<channel>, t.me/spynxchat, ponsfamily.com/launchpad/<CA> (after launch), x.com/<handle> (once set).
+- AI: Workers AI binding `AI` (`@cf/meta/llama-3.1-8b-instruct-fast`, fallback `…-instruct`); OpenRouter first only if `OPENROUTER_KEY` is set and returns 200. Gate first: regex (weapons/CBRN/poison-harm/minors/self-harm) + `@cf/meta/llama-guard-3-8b` (S1/S3/S4/S9/S11). Output filter drops sentences with links off the whitelist, launch times, price talk, NFA/"promise of profit", roadmap/future talk, quantum-computer claims, Q-Day dates, other tickers; any foreign address → the CA answer. Cap `TG_AI_DAY` (default 200/day) + 20 per person/day.
+- Buy alerts: dormant until config.js has the CA; checked lazily (≤ 1/min, only on CANON_HOST) from GeckoTerminal trades of the token's Pons pool; buys ≥ `TG_BUY_MIN` USD (default 100) → one post to channel + group, at most one per 2 min (buys in between summed); the first check only remembers "now".
+- Secrets `TG_BOT_TOKEN` (Keychain spynx/spynx-tg-bot), `TG_SECRET` (spynx-tg-secret), `ADMIN_KEY` (spynx-admin-key): Cloudflare secrets set by deploy.py, never logged. Tests: `node tests/tg.test.mjs`.
 
 ## 15. `/llms.txt` (SITE serves this text as a static file)
 ```text

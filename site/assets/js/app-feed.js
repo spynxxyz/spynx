@@ -18,7 +18,7 @@
       '<td>' + A.ago(x.createdAt) + '</td>' +
       '<td class="t-l"><div class="tok">' + SX.art(x.artwork, x.symbol) + '<div><b>' + esc(x.name || '—') + '</b><span>$' + esc(x.symbol || '') + '</span></div></div></td>' +
       '<td><span class="chip ' + (x.stage === 'graduated' ? 'chip--up' : 'chip--cy') + '">' + esc(x.stage || '—') + '</span></td>' +
-      '<td class="r">' + esc(F.usd(x.priceUsd)) + '</td><td class="r ink">' + esc(F.usd(x.mcapUsd)) + '</td><td class="r"' + (x.volSource ? ' title="' + esc(x.volSource) + '"' : '') + '>' + esc(F.usd(x.volUsd)) + '</td><td class="r">' + esc(F.int(x.trades)) + '</td>' +
+      '<td class="r">' + esc(F.usd(x.priceUsd)) + '</td><td class="r ink">' + esc(F.usd(x.mcapUsd)) + '</td><td class="r"' + (x.volSource ? ' title="' + esc(x.volSource + (x.volAgeSec > 120 ? ' · read ' + Math.round(x.volAgeSec / 60) + ' min ago' : '')) + '"' : '') + '>' + esc(F.usd(x.volUsd)) + (x.volScope === 'main pool' ? ' <small class="dim">main pool</small>' : '') + '</td><td class="r">' + esc(F.int(x.trades)) + '</td>' +
       '<td class="r ' + (x.taxBps ? 'warn' : '') + '">' + esc(F.bps(x.taxBps || 0)) + '</td><td>' + esc((x.quote && x.quote.symbol) || '—') + '</td>' +
       '<td>' + esc(fr.type || '—') + '</td>' +
       '<td class="r"><a class="go" href="/radar/' + esc(x.ca) + '">' + SX.icon('radar') + 'Radar</a></td></tr>';
@@ -66,7 +66,7 @@
       try {
         const d = await SX.api('/api/feed?sort=volume&limit=8', { ttl: 25000 });
         if (!c.alive()) return;
-        box.innerHTML = (d.items || []).slice(0, 8).map((x) => '<a class="mv" href="/radar/' + esc(x.ca) + '">' + SX.art(x.artwork, x.symbol) + '<b>$' + esc(x.symbol) + '</b><span>' + esc(x.volUsd == null ? 'n/a' : F.usd(x.volUsd)) + ' 24h vol · ' + esc(F.usd(x.mcapUsd)) + '</span></a>').join('');
+        box.innerHTML = (d.items || []).slice(0, 8).map((x) => '<a class="mv" href="/radar/' + esc(x.ca) + '">' + SX.art(x.artwork, x.symbol) + '<b>$' + esc(x.symbol) + '</b><span' + (x.volSource ? ' title="' + esc(x.volSource) + '"' : '') + '>' + esc(x.volUsd == null ? 'n/a' : F.usd(x.volUsd)) + ' 24h vol' + (x.volScope === 'main pool' ? ' (main pool)' : '') + ' · ' + esc(F.usd(x.mcapUsd)) + '</span></a>').join('');
       } catch (e) { box.innerHTML = ''; }
     };
     const refresh = () => { older = []; selIdx = -1; first = true; seen = new Set(); store(FK, st); pull(); };
@@ -126,7 +126,7 @@
     (Array.isArray(pairs) ? pairs : []).forEach((p) => { const k = String(p.baseToken && p.baseToken.address || '').toLowerCase(); if (!k) return; const o = best.get(k); if (!o || ((p.liquidity && p.liquidity.usd) || 0) > ((o.liquidity && o.liquidity.usd) || 0)) best.set(k, p); });
     for (const t of toks) {
       let q = null; const p = best.get(t.id);
-      if (p) q = { price: Number(p.priceUsd), mcap: p.marketCap || p.fdv, vol24: p.volume && p.volume.h24, vol5: p.volume && p.volume.m5, ch1: p.priceChange && p.priceChange.h1, ch24: p.priceChange && p.priceChange.h24, src: 'dexscreener', ts: Date.now() / 1000 };
+      if (p) q = { price: Number(p.priceUsd), mcap: p.marketCap || p.fdv, vol24: p.volume && p.volume.h24, vol5: p.volume && p.volume.m5, pool: SX.poolName({ pair: p.pairAddress, dex: p.dexId }), ch1: p.priceChange && p.priceChange.h1, ch24: p.priceChange && p.priceChange.h24, src: 'dexscreener', ts: Date.now() / 1000 };
       else {
         try { const r = await SX.api('/api/token?ca=' + t.id, { ttl: 55000 }); const m = r.market || {}; q = { price: m.priceUsd, mcap: m.mcapUsd, vol24: m.vol24hUsd, ch1: m.change1hPct, ch24: m.change24hPct, src: 'pons', ts: Date.now() / 1000 }; } catch (e) { continue; }
       }
@@ -141,7 +141,7 @@
         WL.update(t.id, { base: q.price, baseAt: Math.floor(Date.now() / 1000) });
       }
       if (rules.vol && q.vol5 != null && q.vol24 >= 1000 && q.vol5 * 12 >= rules.vol * (q.vol24 / 24) && q.vol5 >= 100 && !cooled('v' + t.id, 15 * 60000)) {
-        fire('$' + (t.sym || '?') + ' volume spike', F.usd(q.vol5) + ' traded in the last 5 min, ' + Math.round(q.vol5 * 12 / (q.vol24 / 24)) + '× its 24h hourly pace.', '/radar/' + t.id);
+        fire('$' + (t.sym || '?') + ' volume spike', F.usd(q.vol5) + ' traded in the last 5 min in its main pool' + (q.pool ? ' (' + q.pool + ')' : '') + ', ' + Math.round(q.vol5 * 12 / (q.vol24 / 24)) + '× that pool\'s 24h hourly pace.', '/radar/' + t.id);
       }
     }
     SX.emit('quotes');
@@ -197,7 +197,7 @@
       '<div class="g21"><div class="col"><div class="pnl"><div class="pnl__hd"><h3>Tokens</h3><span class="sp"></span><span class="pnl__meta">price: DexScreener · Pons via engine</span></div><div data-wt></div></div>' +
       '<div class="pnl"><div class="pnl__hd"><h3>Wallets</h3><span class="sp"></span><span class="pnl__meta">nonce + balance: public RPC</span></div><div data-ww></div></div></div>' +
       '<div class="col"><div class="pnl"><div class="pnl__hd"><i class="ldot"></i><h3>Alert log</h3><span class="sp"></span><button class="lnk" type="button" data-clear>clear</button></div><div class="pnl__bd" data-log></div></div>' +
-      '<div class="pnl"><div class="pnl__bd"><p class="hint"><b>How alerts work.</b> Tokens: a move of ±N% from the price when you starred it (or the last alert), and a volume spike when the last 5 minutes trade at N× the 24h hourly pace. Wallets: any new signed transaction, with a special alert when a never-used wallet signs for the first time and its key becomes public. New launches: toggle <b>Alert</b> in the Launch Feed with your filters.</p></div></div></div></div>';
+      '<div class="pnl"><div class="pnl__bd"><p class="hint"><b>How alerts work.</b> Tokens: a move of ±N% from the price when you starred it (or the last alert), and a volume spike when the last 5 minutes in its main pool trade at N× that pool’s 24h hourly pace. Wallets: any new signed transaction, with a special alert when a never-used wallet signs for the first time and its key becomes public. New launches: toggle <b>Alert</b> in the Launch Feed with your filters.</p></div></div></div></div>';
     const wt = $('[data-wt]', el), ww = $('[data-ww]', el), lg = $('[data-log]', el);
     const paint = () => {
       const all = WL.all(), toks = all.filter((x) => x.kind === 'token'), ws = all.filter((x) => x.kind === 'wallet');
