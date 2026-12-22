@@ -64,26 +64,51 @@ async function ponsDetail(cx, ca) {
   });
 }
 
-// DexScreener: best pairs for up to 30 tokens on Robinhood Chain (chain id "robinhood")
+// Market data for up to 30 tokens on Robinhood Chain: DexScreener (chain id "robinhood") first. DexScreener rate-limits the
+// shared Cloudflare Workers egress (HTTP 429, error 1015) at times, so on any failure the same list is read from
+// GeckoTerminal (network "robinhood", tokens/multi). Every entry says where it came from (src).
 async function dexTokens(cx, cas) {
   const list = [...new Set(cas.map((a) => a.toLowerCase()))].slice(0, 30);
   if (!list.length) return {};
   return cached('dex|' + list.join(','), 20000, async () => {
+    let first;
+    try { return await dexScreener(cx, list); } catch (e) { first = e; }
+    if (budgetLeft(cx) < 2) throw first;
+    try { return await geckoTokens(cx, list); }
+    catch (e) { throw new Error('DexScreener ' + String(first.message || first).slice(0, 50) + '; GeckoTerminal ' + String(e.message || e).slice(0, 50)); }
+  });
+}
+async function geckoTokens(cx, list) {
+  const r = await fetchJson(cx, 'https://api.geckoterminal.com/api/v2/networks/robinhood/tokens/multi/' + list.join(','), {}, 9000);
+  if (!r.json || !Array.isArray(r.json.data)) throw new Error('http ' + r.status);
+  const out = {};
+  for (const t of r.json.data) {
+    const a = t && t.attributes && lowAddr(t.attributes.address || '');
+    if (!a) continue;
+    const at = t.attributes;
+    out[a] = { src: 'geckoterminal', priceUsd: fnum(at.price_usd), liquidityUsd: fnum(at.total_reserve_in_usd), vol24hUsd: fnum(at.volume_usd && at.volume_usd.h24),
+      change24hPct: null, change1hPct: null, mcapUsd: fnum(at.market_cap_usd), fdvUsd: fnum(at.fdv_usd), pair: null, dex: null, txns24h: null,
+      url: 'https://www.geckoterminal.com/robinhood/tokens/' + a };
+  }
+  return out;
+}
+async function dexScreener(cx, list) {
+  {
     const r = await fetchJson(cx, 'https://api.dexscreener.com/tokens/v1/robinhood/' + list.join(','), {}, 9000);
     const out = {};
-    if (!Array.isArray(r.json)) return out;
+    if (!Array.isArray(r.json)) throw new Error('http ' + r.status + ' ' + String(r.text || '').replace(/\s+/g, ' ').slice(0, 40));
     for (const p of r.json) {
       const a = p && p.baseToken && lowAddr(p.baseToken.address || '');
       if (!a) continue;
       const liq = fnum(p.liquidity && p.liquidity.usd) || 0;
       if (!out[a] || liq > (out[a].liquidityUsd || 0)) {
-        out[a] = { priceUsd: fnum(p.priceUsd), liquidityUsd: liq, vol24hUsd: fnum(p.volume && p.volume.h24), change24hPct: fnum(p.priceChange && p.priceChange.h24),
+        out[a] = { src: 'dexscreener', priceUsd: fnum(p.priceUsd), liquidityUsd: liq, vol24hUsd: fnum(p.volume && p.volume.h24), change24hPct: fnum(p.priceChange && p.priceChange.h24),
           change1hPct: fnum(p.priceChange && p.priceChange.h1), mcapUsd: fnum(p.marketCap), fdvUsd: fnum(p.fdv), pair: lowAddr(p.pairAddress || '') || p.pairAddress || null,
           dex: p.dexId || null, txns24h: p.txns && p.txns.h24 ? { buys: p.txns.h24.buys, sells: p.txns.h24.sells } : null, url: p.url || null };
       }
     }
     return out;
-  });
+  }
 }
 
 // 24 h volume that can be shown as 24 h: DexScreener h24, dropped when it is not believable (more than 50× the market cap)
@@ -98,13 +123,13 @@ async function withVolume(cx, items) {
   const cas = [...new Set(items.map((x) => x.ca).filter(Boolean))];
   const dex = {};
   for (let i = 0; i < cas.length; i += 30) {
-    if (budgetLeft(cx) < 3) break;
-    Object.assign(dex, await dexTokens(cx, cas.slice(i, i + 30)).catch(() => ({})));
+    if (budgetLeft(cx) < 3) { cx.volUnread = true; break; }
+    Object.assign(dex, await dexTokens(cx, cas.slice(i, i + 30)).catch(() => { cx.volUnread = true; return {}; }));
   }
   for (const x of items) {
     const d = dex[x.ca];
     x.volUsd = d ? plausibleVol(d.vol24hUsd, x.mcapUsd ?? d.mcapUsd) : null;
-    x.volSource = x.volUsd != null ? 'dexscreener h24' : null;
+    x.volSource = x.volUsd != null ? (d.src || 'dexscreener') + ' h24' : null;
     x.change24hPct = d ? d.change24hPct : null;
   }
   return items;

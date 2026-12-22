@@ -33,7 +33,7 @@
         (r.holdersCount != null ? '<span class="src">' + esc(F.int(r.holdersCount)) + ' holders</span>' : '') + A.exBadge(r) + '</div></div>' +
       '<div class="tokhd__acts">' + A.watchBtn({ kind: 'token', id: r.ca, sym: r.symbol, name: r.name, art: r.artwork }) +
         (opt && opt.spynx ? '<a class="btn btn--q btn--sm" data-link="buy" href="#">Buy on Pons</a>' : p.url ? '<a class="btn btn--sm" href="' + esc(p.url) + '" target="_blank" rel="noopener">Pons ' + SX.icon('ext') + '</a>' : '') +
-        (r.market && r.market.dexUrl ? '<a class="btn btn--sm btn--ghost" href="' + esc(r.market.dexUrl) + '" target="_blank" rel="noopener">DexScreener</a>' : '') +
+        (r.market && r.market.dexUrl ? '<a class="btn btn--sm btn--ghost" href="' + esc(r.market.dexUrl) + '" target="_blank" rel="noopener">' + (/geckoterminal/.test(r.market.dexUrl) ? 'GeckoTerminal' : 'DexScreener') + '</a>' : '') +
         '<button class="btn btn--sm btn--ghost" type="button" data-copy="' + esc(SX.shareBase() + (opt && opt.spynx ? '/app#token' : '/radar/' + r.ca)) + '">' + SX.icon('copy') + '<span class="copy__t">Share</span></button></div></div>';
   }
   function marketRow(r) {
@@ -43,10 +43,10 @@
     return '<div class="stats mt16">' +
       '<div><span class="lbl">Price</span><span class="stat__v num" data-px>' + esc(F.usd(m.priceUsd)) + '</span><span class="stat__s">1h ' + ch(m.change1hPct) + ' · 24h ' + ch(m.change24hPct) + '</span></div>' +
       '<div><span class="lbl">Market cap</span><span class="stat__v num">' + esc(F.usd(m.mcapUsd)) + '</span><span class="stat__s">supply ' + esc(F.compact(Number(r.totalSupply))) + '</span></div>' +
-      '<div><span class="lbl">Volume 24h</span><span class="stat__v num">' + esc(F.usd(m.vol24hUsd)) + '</span><span class="stat__s">' + esc(F.int(m.trades)) + ' trades all-time</span></div>' +
-      '<div><span class="lbl">Liquidity</span><span class="stat__v num">' + esc(F.usd(m.liquidityUsd)) + '</span><span class="stat__s">' + esc(m.dex || '—') + '</span></div>' +
+      '<div><span class="lbl">Volume 24h</span><span class="stat__v num"' + (m.sources && m.sources.vol24h ? ' title="24 h volume from ' + esc(m.sources.vol24h) + '"' : '') + '>' + esc(F.usd(m.vol24hUsd)) + '</span><span class="stat__s">' + esc(F.int(m.trades)) + ' trades all-time</span></div>' +
+      '<div><span class="lbl">Liquidity</span><span class="stat__v num">' + esc(F.usd(m.liquidityUsd)) + '</span><span class="stat__s">' + esc(m.dex || (m.sources && m.sources.liquidity) || '—') + '</span></div>' +
       '<div><span class="lbl">Buys / sells 24h</span><span class="stat__v num"><span class="up">' + esc(F.int(tx.buys)) + '</span><small>/</small><span class="down">' + esc(F.int(tx.sells)) + '</span></span><span class="stat__s">' + (tx.buys != null && (tx.buys + tx.sells) ? esc(Math.round(tx.buys / (tx.buys + tx.sells) * 100)) + '% buys' : 'no swaps counted') + '</span></div>' +
-      '</div>';
+      '</div>' + (/browser/.test(Object.values(m.sources || {}).join(' ')) ? '<p class="src mt16">Market numbers read in your browser from ' + (/gecko/.test(m.sources.vol24h || m.sources.liquidity || '') ? 'GeckoTerminal' : 'DexScreener') + ' (the engine was rate-limited this time); they are not part of the signed engine response.</p>' : '');
   }
   function pons(r) {
     const p = r.pons || {};

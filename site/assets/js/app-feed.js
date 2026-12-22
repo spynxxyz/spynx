@@ -18,7 +18,7 @@
       '<td>' + A.ago(x.createdAt) + '</td>' +
       '<td class="t-l"><div class="tok">' + SX.art(x.artwork, x.symbol) + '<div><b>' + esc(x.name || '—') + '</b><span>$' + esc(x.symbol || '') + '</span></div></div></td>' +
       '<td><span class="chip ' + (x.stage === 'graduated' ? 'chip--up' : 'chip--cy') + '">' + esc(x.stage || '—') + '</span></td>' +
-      '<td class="r">' + esc(F.usd(x.priceUsd)) + '</td><td class="r ink">' + esc(F.usd(x.mcapUsd)) + '</td><td class="r">' + esc(F.usd(x.volUsd)) + '</td><td class="r">' + esc(F.int(x.trades)) + '</td>' +
+      '<td class="r">' + esc(F.usd(x.priceUsd)) + '</td><td class="r ink">' + esc(F.usd(x.mcapUsd)) + '</td><td class="r"' + (x.volSource ? ' title="' + esc(x.volSource) + '"' : '') + '>' + esc(F.usd(x.volUsd)) + '</td><td class="r">' + esc(F.int(x.trades)) + '</td>' +
       '<td class="r ' + (x.taxBps ? 'warn' : '') + '">' + esc(F.bps(x.taxBps || 0)) + '</td><td>' + esc((x.quote && x.quote.symbol) || '—') + '</td>' +
       '<td>' + esc(fr.type || '—') + '</td>' +
       '<td class="r"><a class="go" href="/radar/' + esc(x.ca) + '">' + SX.icon('radar') + 'Radar</a></td></tr>';

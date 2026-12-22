@@ -144,7 +144,7 @@ async function rhTokens(cx, addr, notes, given, errs = []) {
   const need = items.filter((x) => x.priceUsd == null).map((x) => x.address).slice(0, 30);
   if (need.length && budgetLeft(cx) > 6) {
     const d = await dexTokens(cx, need).catch((e) => { errs.push('Token prices: DexScreener could not be read (' + String(e.message || e).slice(0, 60) + '); ' + need.length + ' token(s) have no USD value.'); return {}; });
-    for (const it of items) { const p = d[it.address]; if (it.priceUsd == null && p && p.priceUsd && p.liquidityUsd >= 1000) { it.priceUsd = p.priceUsd; it.priceSource = 'dexscreener'; } }
+    for (const it of items) { const p = d[it.address]; if (it.priceUsd == null && p && p.priceUsd && p.liquidityUsd >= 1000) { it.priceUsd = p.priceUsd; it.priceSource = p.src || 'dexscreener'; } }
   }
   for (const it of items) it.valueUsd = it.priceUsd != null ? round(Number(it.balance) * it.priceUsd, 2) : null;
   items.sort((a, b) => (b.valueUsd || 0) - (a.valueUsd || 0));

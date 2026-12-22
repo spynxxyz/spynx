@@ -50,7 +50,7 @@ async function tokenFresh(cx, ca, givenAddrs) {
   const [pons, basics, dexMap, bsHolders, bsInfo] = await Promise.all([
     ponsDetail(cx, ca).catch((e) => { errors.push('Pons: ' + String(e.message || e).slice(0, 80)); return undefined; }).finally(lap('pons')),
     tokenBasics(cx, ca).catch((e) => { errors.push('RPC: ' + String(e.message || e).slice(0, 120)); return null; }).finally(lap('rpc')),
-    dexTokens(cx, [ca]).catch((e) => { errors.push('DexScreener: ' + String(e.message || e).slice(0, 80)); return {}; }).finally(lap('dexscreener')),
+    dexTokens(cx, [ca]).catch((e) => { errors.push('Market data: ' + String(e.message || e).slice(0, 120)); return {}; }).finally(lap('dexscreener')),
     givenAddrs.length ? Promise.resolve(null) : blockscout(cx, ROBINHOOD, '/tokens/' + ca + '/holders').catch((e) => { notes.push('Holders: Blockscout ' + (e.blocked ? 'is not reachable from the engine (bot check)' : 'error: ' + String(e.message).slice(0, 60)) + '.'); return null; }),
     blockscout(cx, ROBINHOOD, '/tokens/' + ca).catch(() => null).finally(lap('blockscout')),
   ]);
@@ -84,8 +84,8 @@ async function tokenFresh(cx, ca, givenAddrs) {
     txns24h: dex ? dex.txns24h : null, trades: L ? L.trades : null,
     pair: dex ? dex.pair : null, dex: dex ? dex.dex : null, dexUrl: dex ? dex.url : null,
     chart: 'https://www.geckoterminal.com/robinhood/tokens/' + ca,
-    sources: { price: L && L.priceUsd != null ? 'pons' : dex ? 'dexscreener' : null, mcap: L && L.mcapUsd != null ? 'pons' : dex ? 'dexscreener' : null,
-      vol24h: dex && dex.vol24hUsd != null ? 'dexscreener' : null, liquidity: dex ? 'dexscreener' : null },
+    sources: { price: L && L.priceUsd != null ? 'pons' : dex ? dex.src : null, mcap: L && L.mcapUsd != null ? 'pons' : dex ? dex.src : null,
+      vol24h: dex && dex.vol24hUsd != null ? dex.src : null, liquidity: dex && dex.liquidityUsd != null ? dex.src : null },
   };
 
   // ---- holders ----
@@ -165,7 +165,7 @@ async function tokenFresh(cx, ca, givenAddrs) {
   if (ponsPanel.buyback && ponsPanel.buyback.enabled) flag('buyback', 'info', 'Pons buyback is enabled for this token.');
   if (metrics.deployerPct != null && metrics.deployerPct >= 5) flag('deployer_share', 'warn', 'The deployer holds ' + metrics.deployerPct + '% of supply.');
   if (metrics.top10PctExPools != null && metrics.top10PctExPools >= 50) flag('concentration', 'warn', 'The 10 largest holders outside pools and lockers hold ' + metrics.top10PctExPools + '% of supply.');
-  if (market.liquidityUsd != null && market.liquidityUsd < 5000) flag('thin_liquidity', 'warn', 'Liquidity is under $5,000 (DexScreener).');
+  if (market.liquidityUsd != null && market.liquidityUsd < 5000) flag('thin_liquidity', 'warn', 'Liquidity is under $5,000 (' + (market.sources.liquidity === 'geckoterminal' ? 'GeckoTerminal' : 'DexScreener') + ').');
   if (metrics.exposedPct != null && metrics.exposedPct >= 50) flag('exposed_supply', 'info', metrics.exposedPct + '% of supply sits in wallets whose public key is on-chain (quantum-exposed).');
   if (!holders) flag('holders_unread', 'info', givenAddrs.length ? 'Holder balances could not be read from Robinhood Chain RPC right now (see errors); try again.' : 'Holder list not read by the engine; the site can read it in the browser (see API.md, browser fallback).');
   else if (holdersUnread.length) flag('holders_partial', 'info', holdersUnread.length + ' of the listed holders could not be read right now (holdersUnread); the table shows the rest.');
@@ -181,7 +181,7 @@ async function tokenFresh(cx, ca, givenAddrs) {
 }
 
 // ---------------- Launch Feed ----------------
-const FEED_FILTERS = 'stage (curve|graduated), quote (eth|other), maxTax (bps), minVol (USD, 24 h DexScreener volume), minMcap (USD), q (search)';
+const FEED_FILTERS = 'stage (curve|graduated), quote (eth|other), maxTax (bps), minVol (USD, 24 h volume: DexScreener, GeckoTerminal fallback), minMcap (USD), q (search)';
 async function apiFeed(cx, url) {
   const sp = url.searchParams;
   const sort = ['new', 'volume', 'mcap'].includes(sp.get('sort')) ? sp.get('sort') : 'new';
@@ -192,7 +192,7 @@ async function apiFeed(cx, url) {
   const L = await ponsList(cx, { sort, cursor, q });
   let src = L.items;
   // Movers: Pons's own volume ranking is not a 24 h ranking, so the candidates are its volume list plus the top 40 by market cap,
-  // ranked by DexScreener 24 h volume
+  // ranked by 24 h volume (DexScreener, GeckoTerminal fallback)
   if (sort === 'volume' && !cursor && !q) {
     const M = await ponsList(cx, { sort: 'mcap' }).catch(() => null);
     if (M) { const seen = new Set(src.map((x) => lowAddr(x.address || ''))); src = src.concat(M.items.filter((x) => !seen.has(lowAddr(x.address || '')))); }
@@ -211,7 +211,8 @@ async function apiFeed(cx, url) {
   if (sort === 'volume') items.sort((a, b) => (b.volUsd ?? -1) - (a.volUsd ?? -1));
   if (cx.ctx && cx.ctx.waitUntil && cx.env.DB && !cursor && !q) cx.ctx.waitUntil(noteLaunches(cx.env, L.items).catch(() => {}));
   return { sort, items: items.slice(0, limit), count: Math.min(limit, items.length), pageSize: total, filtered: total - items.length, nextCursor: L.nextCursor,
-    quoteUsd: L.quoteUsd, source: PONS_API, cachedAt: L.t, ts: nowS(), filters: FEED_FILTERS };
+    quoteUsd: L.quoteUsd, source: PONS_API, cachedAt: L.t, ts: nowS(), filters: FEED_FILTERS,
+    volUnread: !!cx.volUnread };   // true: DexScreener and GeckoTerminal both refused the engine this time (volUsd null for that reason)
 }
 // remember launches seen (for /api/stats); one write batch per new set, at most every 60 s per isolate
 let lastNote = 0;

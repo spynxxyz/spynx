@@ -67,6 +67,89 @@
     SX.soon(a.dataset.link);
   });
 
+  /* ───────── market data read in the browser (QA #1) ─────────
+     DexScreener and GeckoTerminal rate-limit the engine's shared Cloudflare egress at times (HTTP 429 / 1015). When the
+     engine says so (feed: volUnread, token: a "Market data:" error), the page asks DexScreener (then GeckoTerminal) itself,
+     from the visitor's own connection, and labels those numbers "read in your browser". Same 50× mcap plausibility guard. */
+  const MK = new Map();
+  const mnum = (v) => { const n = Number(v); return v == null || v === '' || !isFinite(n) ? null : n; };
+  const plaus = (v, mcap) => (v == null || !isFinite(v) || v < 0) ? null : (mcap > 0 && v > mcap * 50 ? null : v);
+  const tmo = (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
+  SX.mkt = async (cas) => {
+    const list = [...new Set((cas || []).filter((a) => /^0x[0-9a-fA-F]{40}$/.test(a)).map((a) => a.toLowerCase()))].slice(0, 30);
+    if (!list.length) return {};
+    const k = list.join(','), hit = MK.get(k);
+    if (hit && Date.now() - hit.t < 30000) return hit.v;
+    const out = {};
+    try {
+      const r = await fetch('https://api.dexscreener.com/tokens/v1/robinhood/' + k, { headers: { accept: 'application/json' }, signal: tmo(5000) });
+      const j = r.ok ? await r.json() : null;
+      if (!Array.isArray(j)) throw new Error('dexscreener ' + r.status);
+      for (const p of j) {
+        const a = p && p.baseToken && String(p.baseToken.address || '').toLowerCase();
+        if (!a) continue;
+        const liq = mnum(p.liquidity && p.liquidity.usd) || 0;
+        if (!out[a] || liq > (out[a].liquidityUsd || 0)) out[a] = { src: 'dexscreener', priceUsd: mnum(p.priceUsd), liquidityUsd: liq, vol24hUsd: mnum(p.volume && p.volume.h24),
+          change1hPct: mnum(p.priceChange && p.priceChange.h1), change24hPct: mnum(p.priceChange && p.priceChange.h24), mcapUsd: mnum(p.marketCap), fdvUsd: mnum(p.fdv),
+          txns24h: p.txns && p.txns.h24 ? { buys: p.txns.h24.buys, sells: p.txns.h24.sells } : null, dex: p.dexId || null, url: p.url || null, pair: p.pairAddress || null };
+      }
+    } catch (e) {
+      try {
+        const r = await fetch('https://api.geckoterminal.com/api/v2/networks/robinhood/tokens/multi/' + k, { headers: { accept: 'application/json' }, signal: tmo(5000) });
+        const j = r.ok ? await r.json() : null;
+        for (const t of (j && j.data) || []) {
+          const at = (t && t.attributes) || {}, a = String(at.address || '').toLowerCase();
+          if (!a) continue;
+          out[a] = { src: 'geckoterminal', priceUsd: mnum(at.price_usd), liquidityUsd: mnum(at.total_reserve_in_usd), vol24hUsd: mnum(at.volume_usd && at.volume_usd.h24),
+            change1hPct: null, change24hPct: null, mcapUsd: mnum(at.market_cap_usd), fdvUsd: mnum(at.fdv_usd), txns24h: null, dex: null,
+            url: 'https://www.geckoterminal.com/robinhood/tokens/' + a, pair: null };
+        }
+      } catch (e2) {}
+    }
+    MK.set(k, { t: Date.now(), v: out });
+    return out;
+  };
+  async function fillMkt(path, d) {
+    if (!d || typeof d !== 'object') return;
+    if (/^\/api\/feed\b/.test(path) && d.volUnread && Array.isArray(d.items)) {
+      const miss = d.items.filter((x) => x && x.ca && x.volUsd == null);
+      const m = {};
+      for (let i = 0; i < miss.length && i < 90; i += 30) Object.assign(m, await SX.mkt(miss.slice(i, i + 30).map((x) => x.ca)));
+      let n = 0;
+      for (const x of miss) {
+        const q = m[String(x.ca).toLowerCase()];
+        if (!q) continue;
+        x.volUsd = plaus(q.vol24hUsd, x.mcapUsd != null ? x.mcapUsd : q.mcapUsd);
+        if (x.volUsd != null) { x.volSource = q.src + ' h24, read in your browser'; n++; }
+        if (x.change24hPct == null) x.change24hPct = q.change24hPct;
+      }
+      if (n) {
+        d.volUnread = false;
+        if (/[?&]sort=volume/.test(path)) d.items.sort((a, b) => (b.volUsd != null ? b.volUsd : -1) - (a.volUsd != null ? a.volUsd : -1));
+      }
+      return;
+    }
+    if (/^\/api\/token\b/.test(path) && d.market && d.ca && Array.isArray(d.errors) && d.errors.some((e) => /^Market data:/.test(e))) {
+      const q = (await SX.mkt([d.ca]))[String(d.ca).toLowerCase()];
+      if (!q) return;
+      const m = d.market;
+      const src = q.src + ' (read in your browser)';
+      m.sources = m.sources || {};
+      if (m.priceUsd == null && q.priceUsd != null) { m.priceUsd = q.priceUsd; m.sources.price = src; }
+      if (m.mcapUsd == null && (q.mcapUsd || q.fdvUsd)) { m.mcapUsd = q.mcapUsd || q.fdvUsd; m.sources.mcap = src; }
+      m.vol24hUsd = plaus(q.vol24hUsd, m.mcapUsd != null ? m.mcapUsd : q.mcapUsd);
+      m.sources.vol24h = m.vol24hUsd != null ? src : null;
+      m.liquidityUsd = q.liquidityUsd; m.sources.liquidity = q.liquidityUsd != null ? src : null;
+      m.change1hPct = q.change1hPct; m.change24hPct = q.change24hPct; m.txns24h = q.txns24h;
+      m.pair = q.pair; m.dex = q.dex; m.dexUrl = q.url;
+      d.errors = d.errors.filter((e) => !/^Market data:/.test(e));
+      d.partial = d.errors.length > 0;
+      d.notes = (d.notes || []).concat('Market numbers were read in your browser from ' + (q.src === 'geckoterminal' ? 'GeckoTerminal' : 'DexScreener') + ' (the engine was rate-limited); they are not part of the signed engine response.');
+      if (m.liquidityUsd != null && m.liquidityUsd < 5000 && !(d.flags || []).some((f) => f.code === 'thin_liquidity'))
+        (d.flags = d.flags || []).push({ code: 'thin_liquidity', level: 'warn', text: 'Liquidity is under $5,000 (' + (q.src === 'geckoterminal' ? 'GeckoTerminal' : 'DexScreener') + ', read in your browser).' });
+    }
+  }
+
   /* ───────── engine API (same origin) ───────── */
   const cache = new Map(), inflight = new Map();
   SX.example = false;
@@ -110,6 +193,7 @@
         throw err;
       }
       if (ex && data && typeof data === 'object') { try { Object.defineProperty(data, '__example', { value: true }); } catch (e) {} }
+      if (method === 'GET' && !opt.raw) { try { await fillMkt(path, data); } catch (e) {} }
       return opt.response ? { data, res: r } : data;
     };
     const run = once(opt.retry == null ? 1 : opt.retry);

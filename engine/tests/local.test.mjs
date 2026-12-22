@@ -140,13 +140,17 @@ let qrngUp = true, qrngCalls = 0, slowPublicnode = 0, downPublicnode = false;
 // strictRpc: the endpoints behave like they do from Cloudflare on a bad minute (22 Dec): publicnode rate-limits batches over 20
 // and every 2nd batch, daybreak refuses > 20, drpc > 3, the official RPC answers 429 to batches; badHolders: balanceOf for these
 // holders always fails with a rate-limit error (all endpoints)
-let strictRpc = false, pnBatches = 0, badHolders = new Set();
+let strictRpc = false, pnBatches = 0, badHolders = new Set(), dexDown = false, geckoDown = false;
 net.handler = async (url, opts) => {
   if (url.includes('publicnode.com')) { if (downPublicnode) return new Response('bad gateway', { status: 502 }); if (slowPublicnode) await new Promise((res) => setTimeout(res, slowPublicnode)); }
   const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json' } });
   if (/blockscout\.com/.test(url)) return new Response('<!DOCTYPE html><title>Just a moment...</title>', { status: 403, headers: { 'content-type': 'text/html' } });
   if (url.startsWith('https://ponsfamily.com/api/launches/')) { const ca = url.split('/').pop().toLowerCase(); const L = LIST.find((x) => x.address === ca); return L ? json(L) : json({ error: 'Unknown token.' }, 404); }
   if (url.startsWith('https://ponsfamily.com/api/launches')) { const u = new URL(url); const s = u.searchParams.get('sort'); return json({ items: s === 'newest' ? [...LIST].sort((x, y) => y.createdAt - x.createdAt) : LIST, nextCursor: s === 'newest' ? '1797870000.0x7373' : '3', pricedInUsd: true }); }
+  // DexScreener rate-limits the Workers egress at times (429, error 1015): the engine must fall back to GeckoTerminal
+  if (dexDown && url.startsWith('https://api.dexscreener.com/')) return new Response('error code: 1015', { status: 429 });
+  if (geckoDown && url.startsWith('https://api.geckoterminal.com/')) return new Response('{"status":"429","error":"Rate Limited"}', { status: 429 });
+  if (url.startsWith('https://api.geckoterminal.com/api/v2/networks/robinhood/tokens/multi/')) return json({ data: url.toLowerCase().includes(TOKEN.slice(2).toLowerCase()) ? [{ id: 'robinhood_' + TOKEN, type: 'token', attributes: { address: TOKEN, symbol: 'TCAT', price_usd: '0.0022', fdv_usd: '2200', market_cap_usd: null, total_reserve_in_usd: '2900.5', volume_usd: { h24: '555.5' } } }] : [] });
   // OLD (0x73…) gets an unbelievable 24 h volume (> 50× its market cap): the engine must drop it
   if (url.startsWith('https://api.dexscreener.com/tokens/v1/robinhood/') && url.includes('73'.repeat(20))) return json([{ chainId: 'robinhood', dexId: 'uniswap', pairAddress: '0x' + '74'.repeat(20), baseToken: { address: '0x' + '73'.repeat(20), symbol: 'OLD' }, priceUsd: '0.002', liquidity: { usd: 9000 }, volume: { h24: 5e9 }, priceChange: { h1: 0, h24: 2 }, marketCap: 2000000 }].concat(url.includes(TOKEN.slice(2)) ? [{ chainId: 'robinhood', dexId: 'uniswap', pairAddress: POOL, baseToken: { address: TOKEN, symbol: 'TCAT' }, priceUsd: '0.0021', liquidity: { usd: 3000 }, volume: { h24: 777 }, priceChange: { h1: 1, h24: -5 }, marketCap: 2100000 }] : []));
   if (url.startsWith('https://api.dexscreener.com/tokens/v1/robinhood/')) return json(url.includes(TOKEN.slice(2)) ? [{ chainId: 'robinhood', dexId: 'uniswap', pairAddress: POOL, baseToken: { address: TOKEN, symbol: 'TCAT' }, priceUsd: '0.0021', liquidity: { usd: 3000 }, volume: { h24: 777 }, priceChange: { h1: 1, h24: -5 }, txns: { h24: { buys: 3, sells: 4 } }, marketCap: 2100000, url: 'https://dexscreener.com/robinhood/x' }] : []);
@@ -332,6 +336,21 @@ r = await get('/api/feed?sort=volume');
     'feed volume = DexScreener 24 h, implausible dropped, Pons volumeUsd never passed through', r.json.items.map((x) => [x.symbol, x.volUsd])); }
 r = await get('/api/feed?sort=volume&minVol=500');
 ok(r.json.sort === 'volume' && r.json.items.length === 1 && r.json.items[0].symbol === 'TCAT', 'feed volume + minVol (24 h)', r.json.items.map((x) => x.symbol));
+dexDown = true; NOW += 120;
+r = await get('/api/feed?sort=volume');
+{ const by = Object.fromEntries(r.json.items.map((x) => [x.symbol, x]));
+  ok(r.json.items[0].symbol === 'TCAT' && by.TCAT.volUsd === 555.5 && by.TCAT.volSource === 'geckoterminal h24', 'feed volume falls back to GeckoTerminal when DexScreener is rate-limited', r.json.items.map((x) => [x.symbol, x.volUsd, x.volSource])); }
+r = await get('/api/token?ca=' + TOKEN);
+ok(r.status === 200 && r.json.market.vol24hUsd === 555.5 && r.json.market.sources.vol24h === 'geckoterminal' && r.json.market.liquidityUsd === 2900.5 && r.json.flags.some((f) => f.code === 'thin_liquidity' && /GeckoTerminal/.test(f.text)) && !r.json.errors.length,
+  'token market falls back to GeckoTerminal (source named)', [r.json.market, r.json.errors]);
+geckoDown = true; NOW += 120;
+r = await get('/api/feed?sort=volume');
+ok(r.status === 200 && r.json.volUnread === true && r.json.items.every((x) => x.volUsd === null), 'feed says volUnread when both market sources refuse the engine', [r.json.volUnread, r.json.items.map((x) => x.volUsd)]);
+r = await get('/api/token?ca=' + TOKEN);
+ok(r.status === 200 && r.json.market.vol24hUsd === null && r.json.partial && r.json.errors.some((e) => /^Market data: DexScreener http 429.*GeckoTerminal http 429/.test(e)), 'token names both market-data refusals', r.json.errors);
+geckoDown = false; dexDown = false; NOW += 120;
+r = await get('/api/feed?sort=volume');
+ok(r.json.volUnread === false, 'feed volUnread false when volume was read', r.json.volUnread);
 r = await get('/api/feed?cursor=bad;drop');
 ok(r.status === 400, 'feed bad cursor');
 

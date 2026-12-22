@@ -10,7 +10,7 @@ window.SPYNX = {
   contractAddress: '',            // $SPYNX contract (42 chars). Shown ONLY in the home hero. Empty = "CA coming soon".
   links: {
     x: '',                        // https://x.com/<handle>
-    telegram: '',                 // https://t.me/<channel>
+    telegram: 'https://t.me/spynxxyz', // official channel (group: t.me/spynxchat)
     github: '',                   // https://github.com/<org>/<repo> once public
     pons: '',                     // empty = built from the CA: https://ponsfamily.com/launchpad/<CA>
   },

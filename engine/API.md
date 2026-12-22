@@ -143,7 +143,7 @@ Browser equivalent, no engine needed: `SpynxRecover.fromRpcTx(await SpynxRecover
     "createdAt": 1788363425, "graduatedAt": 1788363425, "launchedBlock": 52687031, "factory": "0x…", "curve": "0x…", "pool": null, "poolId": "0x…",
     "progress": null, "raisedQuote": 0, "thresholdQuote": 4.2, "whitelisted": true, "readAt": 1797881500, "source": "https://ponsfamily.com/api/launches/0x…"
   },                                   // not a Pons token: { "isPons": false, "url": null, "note": "…" } (isPons null = Pons unreadable now)
-  "market": { "priceUsd": 0.0129, "mcapUsd": 12935793, "vol24hUsd": 17226,   // vol24hUsd: DexScreener h24 only, null when missing or > 50× mcap
+  "market": { "priceUsd": 0.0129, "mcapUsd": 12935793, "vol24hUsd": 17226,   // vol24hUsd: 24 h volume from DexScreener (h24), or GeckoTerminal when DexScreener rate-limits the engine; null when missing or > 50× mcap; market.sources names the source
               "liquidityUsd": 255911, "change1hPct": -0.64, "change24hPct": -8.62,
               "txns24h": { "buys": 89, "sells": 103 }, "trades": 102794, "pair": "0x…", "dex": "uniswap", "dexUrl": "https://dexscreener.com/…",
               "chart": "https://www.geckoterminal.com/robinhood/tokens/0x…",
@@ -167,17 +167,18 @@ Browser equivalent, no engine needed: `SpynxRecover.fromRpcTx(await SpynxRecover
 ```
 `404 not_a_token` when there is no contract at `ca` (or it has no `totalSupply()` and Pons does not know it).
 `pons.isPons` is `false` only when Pons itself answers "Unknown token."; if Pons cannot be read, `isPons` is `null`, `errors` says why, and the flag is `pons_unread` (never a false "not on Pons").
-`market.pair` is DexScreener's pair id (Uniswap v4 pools are 32-byte ids, not addresses).
+`market.pair` is DexScreener's pair id (null when the data came from GeckoTerminal) (Uniswap v4 pools are 32-byte ids, not addresses).
 
 ## 7. `GET /api/feed?sort=new|volume|mcap&limit=1..40[&cursor=][&q=][&stage=curve|graduated][&quote=eth|other][&maxTax=bps][&minVol=usd][&minMcap=usd]` — Launch Feed
 ```jsonc
 { "sort": "new", "count": 40, "pageSize": 40, "filtered": 0, "nextCursor": "1797875917.0xfc7f…",   // pass back as cursor= for the next (older) page
   "quoteUsd": 1474.75, "source": "https://ponsfamily.com/api/launches", "cachedAt": 1797881450, "ts": 1797881452, "filters": "…",
+  "volUnread": false,   // true = DexScreener AND GeckoTerminal both refused the engine this time (shared Cloudflare egress is rate-limited at times): volUsd is null for that reason, not because there is no volume. The site then reads DexScreener in the browser and labels it.
   "items": [ {
     "ca": "0x7ceb…c6c5", "name": "1M Robin", "symbol": "1MROBIN", "artwork": "https://ipfs.io/ipfs/bafy…",   // ipfs:// → https://ipfs.io/ipfs/
     "stage": "graduated", "protocol": "v2", "createdAt": 1797881427, "ageSec": 25, "graduatedAt": 1797881427, "lastTradeAt": 1797881427,
     "priceUsd": 0.00000258, "mcapUsd": 2580.43, "volUsd": 44.24, "volSource": "dexscreener h24", "change24hPct": -3.1, "trades": 1,
-    // volUsd = 24 h volume from DexScreener (h24); null when DexScreener has no pair yet or the figure is not believable (> 50× mcap).
+    // volUsd = 24 h volume from DexScreener (h24), GeckoTerminal as fallback (volSource says which); null when neither has the token yet or the figure is not believable (> 50× mcap).
     // Pons's own volumeUsd is never passed through: it is not a 24 h figure. sort=volume ranks Pons's volume list plus the top 40 by mcap by volUsd.
     "progress": null, "raisedQuote": null, "thresholdQuote": null,
     "taxBps": 250, "buyback": { "enabled": false, "lockedPct": null },
