@@ -154,6 +154,8 @@ async function servePage(request, env, url, path) {
   if (!isPagesDev(url) && res.status !== 404) return res;
   const r = new Response(res.body, res);
   r.headers.set('x-robots-tag', 'noindex');
+  // no-transform: stops the edge from injecting the Cloudflare analytics beacon (CSP would block it → console error)
+  if (res.status === 404) r.headers.set('cache-control', 'no-store, no-transform');
   return r;
 }
 
