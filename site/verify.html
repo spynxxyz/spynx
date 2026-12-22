@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- @head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05060A">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg?v=5ee22156dd" type="image/svg+xml">
+<link rel="icon" href="/icon-32.png?v=89b3c755f0" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=adbfe51b39">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/geist-var.woff2?v=c030052ec6" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/geist-mono-var.woff2?v=47e60e9245" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/sx.css?v=458e0f7ea8">
+<script src="/assets/js/boot.js?v=61a9557787"></script>
+<script src="/config.js?v=60a30c56bf"></script>
+<!-- @/head -->
+<title>Verify · SPYNX · Check every claim yourself</title>
+<meta name="description" content="Recompute a wallet address from its public key, re-verify any Q-Bind, recompute the Q-Seed chain and Fair Pick, check any engine receipt and read the $SPYNX Pons settings live. All in your browser.">
+<link rel="canonical" href="https://spynx.xyz/verify">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SPYNX">
+<meta property="og:title" content="Verify SPYNX · Don't trust the cat. Check it.">
+<meta property="og:description" content="Every number SPYNX shows can be recomputed in your browser with open code.">
+<meta property="og:url" content="https://spynx.xyz/verify">
+<meta property="og:image" content="https://spynx.xyz/assets/img/og-spynx-v2.jpg?v=29765a887c">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://spynx.xyz/assets/img/og-spynx-v2.jpg?v=29765a887c">
+<link rel="stylesheet" href="/assets/css/pages.css?v=1d255df261">
+</head>
+<body class="pg-verify">
+<div class="bgfx bgfx--lab" data-living="backdrop" aria-hidden="true"></div>
+<!-- @tick -->
+<div class="tick" aria-label="Live chain ticker">
+  <div class="tick__pin">
+    <span class="tick__live"><i class="ldot" data-tick-dot></i>LIVE</span>
+    <span class="tick__i"><b>BLOCK</b><a data-tick-blocklink href="https://robinhoodchain.blockscout.com/blocks" target="_blank" rel="noopener"><em class="num" data-tick="block">—</em></a></span>
+    <span class="tick__i tick__gas"><b>GAS</b><em class="num" data-tick="gas">—</em></span>
+    <span class="tick__i tick__eth"><b>ETH</b><em class="num" data-tick="eth">—</em></span>
+  </div>
+  <div class="tick__rail"><div class="tick__track" data-tick-track></div></div>
+</div>
+<!-- @/tick -->
+<!-- @nav -->
+<header class="nav"><div class="wrap nav__in">
+  <a class="brand" href="/" aria-label="SPYNX home"><img class="brand__mark" src="/assets/img/mark.svg?v=3c3b6c1196" alt="" width="30" height="30"><span class="brand__word">SPYNX</span></a>
+  <nav class="nav__links" aria-label="Main">
+    <a class="nav__a" data-nav="app" href="/app">Terminal</a>
+    <a class="nav__a" data-nav="scan" href="/app#scan">Scan</a>
+    <a class="nav__a" data-nav="radar" href="/app#radar">Radar</a>
+    <a class="nav__a" data-nav="feed" href="/app#feed">Feed</a>
+    <a class="nav__a" data-nav="bind" href="/app#bind">Bind</a>
+    <a class="nav__a" data-nav="verify" href="/verify">Verify</a>
+    <a class="nav__a" data-nav="roadmap" href="/roadmap">Roadmap</a>
+    <a class="nav__a" data-nav="docs" href="/docs">Docs</a>
+  </nav>
+  <div class="nav__right">
+    <button class="kbtn" type="button" data-cmdk aria-label="Search an address or token (Command K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><span>Address, CA or command</span><kbd data-modkey>⌘K</kbd></button>
+    <a class="ico ico--soc" data-link="x" href="#" aria-label="SPYNX on X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg></a>
+    <a class="ico ico--soc" data-link="telegram" href="#" aria-label="SPYNX on Telegram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 4.2L18.3 19c-.2 1-.8 1.3-1.7.8l-4.7-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.8 8.8-7.9c.4-.3-.1-.5-.6-.2L6.2 13 1.5 11.5c-1-.3-1-1 .2-1.5L20 3c.9-.3 1.6.2 1.4 1.2z"/></svg></a>
+    <a class="btn btn--q btn--nav" href="/app" data-magnetic><span class="btn__t">Open</span><span class="btn__t2">terminal</span></a>
+    <button class="ico burger" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</div></header>
+<div class="menu" hidden>
+  <a class="menu__a" href="/app"><i>01</i>Terminal</a>
+  <a class="menu__a" href="/app#scan"><i>02</i>Q-Scan</a>
+  <a class="menu__a" href="/app#radar"><i>03</i>Token Radar</a>
+  <a class="menu__a" href="/app#feed"><i>04</i>Launch Feed</a>
+  <a class="menu__a" href="/app#bind"><i>05</i>Q-Bind</a>
+  <a class="menu__a" href="/verify"><i>06</i>Verify</a>
+  <a class="menu__a" href="/registry"><i>07</i>Registry</a>
+  <a class="menu__a" href="/roadmap"><i>08</i>Roadmap</a>
+  <a class="menu__a" href="/docs"><i>09</i>Docs</a>
+  <a class="menu__a" href="/token"><i>10</i>$SPYNX</a>
+  <div class="menu__soc"><a class="btn btn--sm" data-link="x" href="#">X</a><a class="btn btn--sm" data-link="telegram" href="#">Telegram</a><a class="btn btn--sm" data-link="github" href="#">GitHub</a></div>
+</div>
+<!-- @/nav -->
+<main id="main">
+  <section class="ph ph--art"><div class="ph__bg" data-living="seed" data-living-src="/assets/img/lab/seed-1280.webp?v=e25a3d09f4" aria-hidden="true"></div><div class="wrap">
+    <span class="eyebrow"><b>Proof</b> check it yourself</span>
+    <h1 class="ph__t">Don't trust the cat.<br><span class="qtext">Check it.</span></h1>
+    <p class="ph__s">Every number SPYNX shows can be recomputed here, in your browser, with the same open code the engine runs (<code>kit/recover.js</code>, <code>kit/verify.js</code>, @noble). Nothing below needs a wallet.</p>
+    <div class="vidx">
+      <a href="#recover"><i>A</i><b>Public key → address</b><span>Rebuild a key from any signed transaction and hash it back to the address.</span></a>
+      <a href="#bind"><i>B</i><b>Q-Bind signatures</b><span>Re-verify both signatures and the engine receipt of any binding.</span></a>
+      <a href="#seed"><i>C</i><b>Q-Seed chain + Fair Pick</b><span>Recompute each pulse, its link to the last one, and any draw.</span></a>
+      <a href="#receipt"><i>D</i><b>Engine receipts</b><span>Every API response is signed. Paste one and check it.</span></a>
+      <a href="#signer"><i>E</i><b>Signer + data sources</b><span>Who signs, and where every number comes from.</span></a>
+      <a href="#pons"><i>F</i><b>$SPYNX Pons settings</b><span>Pair, fee recipient and tax, read live from Pons. Never typed.</span></a>
+      <a href="#team"><i>G</i><b>Team wallets</b><span>Published at launch, then watchable like any wallet.</span></a>
+      <a href="#code"><i>H</i><b>Code + licences</b><span>The files this page runs, versions pinned, licences kept.</span></a>
+    </div>
+  </div></section>
+
+  <section class="pg"><div class="wrap">
+    <div class="blk" id="recover">
+      <div class="blk__hd"><span class="idx">A</span><h2>Public key → address</h2></div>
+      <p>A wallet's public key sits inside every transaction it signs: the signature (r, s, v) and the signing hash give exactly one key back. Hash that key with keccak256, keep the last 20 bytes, and you get the address. Paste any transaction hash.</p>
+      <div class="pnl"><div class="pnl__bd tool">
+        <form class="row" data-recover><select class="sel" name="chain" aria-label="Chain"><option value="robinhood">Robinhood Chain</option><option value="ethereum">Ethereum</option><option value="arbitrum">Arbitrum One</option><option value="base">Base</option></select><input class="inp" name="tx" placeholder="0x… transaction hash" spellcheck="false" autocomplete="off" aria-label="Transaction hash"><button class="btn btn--pri" type="submit">Recover</button><button class="btn btn--ghost" type="button" data-sample>Use a live tx</button></form>
+        <div class="out" data-recover-out></div>
+      </div></div>
+    </div>
+
+    <div class="blk" id="bind">
+      <div class="blk__hd"><span class="idx">B</span><h2>Re-verify a Q-Bind</h2></div>
+      <p>Paste a binding id (<code>qb_…</code>) or a wallet. The page fetches the stored binding and checks, here: the message format, the wallet signature (EIP-191), sha3-256 of the ML-DSA-65 public key, the ML-DSA-65 signature, and the engine's signed receipt.</p>
+      <div class="pnl"><div class="pnl__bd tool">
+        <form class="row" data-bind><input class="inp" name="q" placeholder="qb_… or 0x… wallet" spellcheck="false" autocomplete="off" aria-label="Binding id or wallet"><button class="btn btn--pri" type="submit">Verify</button><a class="btn btn--ghost" href="/registry">Registry</a></form>
+        <div class="out" data-bind-out></div>
+      </div></div>
+    </div>
+
+    <div class="blk" id="seed">
+      <div class="blk__hd"><span class="idx">C</span><h2>Recompute the Q-Seed chain</h2></div>
+      <p>Each pulse is <code>keccak256(qrng ‖ blockHash ‖ prevSeed)</code>, signed by the engine key and chained to the one before. This checks every pulse from #0 to the latest (up to 200 at a time): the seed, the signature and the link.</p>
+      <div class="pnl"><div class="pnl__bd tool">
+        <div class="row"><button class="btn btn--pri" type="button" data-chain>Verify the whole chain</button><span class="src" data-chain-meta style="align-self:center"></span></div>
+        <div class="out" data-chain-out></div>
+        <form class="tool mt16" data-pick><span class="lbl">Fair Pick · recompute a draw</span><div class="row"><input class="inp" name="seed" placeholder="seed 0x… (64 hex)" spellcheck="false" aria-label="Seed"><input class="inp" name="count" type="number" min="1" value="1" style="flex:0 0 110px" aria-label="Winners"></div><textarea class="inp" name="entries" rows="5" placeholder="one entry per line, in order" style="height:auto;padding:12px 14px;line-height:1.5" aria-label="Entries"></textarea><div class="row"><button class="btn btn--pri" type="submit">Recompute winners</button><a class="btn btn--ghost" href="/app#seed">Open Fair Pick</a></div><div class="out" data-pick-out></div></form>
+      </div></div>
+    </div>
+
+    <div class="blk" id="receipt">
+      <div class="blk__hd"><span class="idx">D</span><h2>Verify an engine receipt</h2></div>
+      <p>Every JSON response from the SPYNX engine ends with <code>"receipt"</code>: an EIP-191 signature over <code>{at, body, issuer, path, v}</code>, where <code>body</code> is keccak256 of the exact response without the receipt. Change one byte and it fails.</p>
+      <div class="pnl"><div class="pnl__bd tool">
+        <textarea class="inp" data-raw rows="6" placeholder='Paste a raw engine response here, e.g. {"chainId":4663,…,"receipt":{…}}' style="height:auto;padding:12px 14px;line-height:1.5;font-size:12px" aria-label="Raw response"></textarea>
+        <div class="row"><button class="btn btn--pri" type="button" data-rc>Verify receipt</button><button class="btn btn--ghost" type="button" data-rc-fresh>Fetch a fresh /api/chain</button><button class="btn btn--ghost" type="button" data-rc-tamper>Change one byte</button></div>
+        <div class="out" data-rc-out></div>
+      </div></div>
+    </div>
+
+    <div class="blk" id="signer">
+      <div class="blk__hd"><span class="idx">E</span><h2>Engine signer and data sources</h2></div>
+      <p>One key signs every engine response, every Q-Seed pulse and every Q-Bind receipt. It is read live from <code>/api/health</code> and the <code>x-spynx-signer</code> header. It never moves funds and holds none.</p>
+      <div class="pnl"><div class="pnl__bd" data-signer>—</div></div>
+      <div class="pnl mt16"><div class="pnl__hd"><h3>Where every number comes from</h3></div><div class="pnl__bd"><div class="srcs">
+        <div><b>Robinhood RPC</b><span>robinhood-rpc.publicnode.com → robinhood.drpc.org → robinhood.daybreak-rpc.network → official RPC last</span></div>
+        <div><b>Other chains</b><span>Ethereum, Arbitrum One, Base public RPCs (publicnode, drpc)</span></div>
+        <div><b>Indexer</b><span><a href="https://robinhoodchain.blockscout.com" target="_blank" rel="noopener">Blockscout v2</a> (×4 chains), read from your browser</span></div>
+        <div><b>Launches</b><span><a href="https://ponsfamily.com" target="_blank" rel="noopener">Pons</a> launch API, through the engine (Pons sends no CORS)</span></div>
+        <div><b>Markets</b><span>DexScreener and GeckoTerminal public APIs</span></div>
+        <div><b>ETH / USD</b><span>Coinbase → Kraken → CoinGecko → Pons</span></div>
+        <div><b>Quantum random</b><span><a href="https://lfdr.de/QRNG/" target="_blank" rel="noopener">Laboratory for Digitalisation (LfD), OTH Regensburg · ID Quantique Quantis QRNG</a>, via lfdr.de/qrng_api</span></div>
+        <div><b>Post-quantum</b><span>ML-DSA-65, NIST FIPS 204, @noble/post-quantum 0.8.0</span></div>
+      </div></div></div>
+    </div>
+
+    <div class="blk" id="pons">
+      <div class="blk__hd"><span class="idx">F</span><h2>$SPYNX settings on Pons, read live</h2></div>
+      <p>The pair, the fee recipient and the creator tax are never typed on this site. They are read from the Pons launch API for the contract in <code>config.js</code>, at the moment you open this page.</p>
+      <div class="pnl"><div class="pnl__bd" data-pons>—</div></div>
+    </div>
+
+    <div class="blk" id="team">
+      <div class="blk__hd"><span class="idx">G</span><h2>Team wallets</h2></div>
+      <p>Any wallet the team uses for $SPYNX is listed here, so anyone can watch it in the terminal.</p>
+      <div class="pnl"><div class="pnl__bd" data-team>—</div></div>
+    </div>
+
+    <div class="blk" id="code">
+      <div class="blk__hd"><span class="idx">H</span><h2>Code and licences</h2></div>
+      <p>The files this page runs are plain, readable scripts served from this site. The engine runs the same kit files.</p>
+      <div class="pnl"><div class="pnl__bd"><div class="srcs">
+        <div><b>Key recovery</b><span><a href="/assets/js/kit/recover.js?v=3989ae917a">/assets/js/kit/recover.js</a></span></div>
+        <div><b>Verification</b><span><a href="/assets/js/kit/verify.js?v=9655df408a">/assets/js/kit/verify.js</a></span></div>
+        <div><b>Crypto bundle</b><span><a href="/vendor/noble-sxc-0.8.0.min.js?v=d0ba3a8aef">@noble/post-quantum 0.8.0 · curves 2.5.0 · hashes 2.5.0</a> (<a href="/vendor/NOBLE-LICENSE.txt">MIT</a>)</span></div>
+        <div><b>Source code</b><span><a data-link="github" href="#">GitHub</a></span></div>
+      </div></div></div>
+    </div>
+  </div></section>
+</main>
+<!-- @footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="/"><img class="brand__mark" src="/assets/img/mark.svg?v=3c3b6c1196" alt="" width="30" height="30"><span class="brand__word">SPYNX</span></a>
+        <p>The quantum-readiness terminal for Robinhood Chain. Every signature leaves a key. SPYNX finds yours before Q-Day.</p>
+      </div>
+      <div><h4>Terminal</h4><ul><li><a href="/app#scan">Q-Scan</a></li><li><a href="/app#radar">Token Radar</a></li><li><a href="/app#feed">Launch Feed</a></li><li><a href="/app#bind">Q-Bind</a></li><li><a href="/app#seed">Q-Seed</a></li></ul></div>
+      <div><h4>Proof</h4><ul><li><a href="/verify">Verify</a></li><li><a href="/registry">Q-Bind registry</a></li><li><a href="/docs">API &amp; MCP</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/roadmap">Roadmap</a></li></ul></div>
+      <div><h4>Official</h4><ul><li><a href="/token">$SPYNX</a></li><li><a data-link="x" href="#">X</a></li><li><a data-link="telegram" href="#">Telegram</a></li><li><a data-link="github" href="#">GitHub</a></li></ul></div>
+    </div>
+    <div class="foot__big" aria-hidden="true">SPYNX</div>
+    <div class="foot__bot"><span>© 2026 SPYNX</span><span>ROBINHOOD CHAIN · 4663 · ML-DSA-65 · FIPS 204</span></div>
+  </div>
+</footer>
+<!-- @/footer -->
+<div class="grain" aria-hidden="true"></div>
+<!-- @scripts -->
+<script src="/vendor/gsap.min.js?v=2d26f4c060"></script>
+<script src="/vendor/ScrollTrigger.min.js?v=489bcf6d9c"></script>
+<script src="/assets/js/core.js?v=92f256bcaa"></script>
+<script src="/assets/js/chain.js?v=c5f94c1b22"></script>
+<script src="/wallet.js?v=9a780e3188"></script>
+<script src="/assets/js/living.js?v=c65c1e087e"></script>
+<!-- @/scripts -->
+<script src="/vendor/noble-sxc-0.8.0.min.js?v=d0ba3a8aef"></script>
+<script src="/assets/js/kit/recover.js?v=3989ae917a"></script>
+<script src="/assets/js/kit/verify.js?v=9655df408a"></script>
+<script src="/assets/js/verify-page.js?v=a873b70c47"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://wsrv.nl https://ipfs.filebase.io https://gateway.pinata.cloud https://*.mypinata.cloud https://ipfs.io https://pbs.twimg.com https://cdn.dexscreener.com https://dd.dexscreener.com https://assets.geckoterminal.com https://coin-images.coingecko.com; font-src 'self'; connect-src 'self' https://robinhood-rpc.publicnode.com https://robinhood.drpc.org https://robinhood.daybreak-rpc.network https://rpc.mainnet.chain.robinhood.com https://ethereum-rpc.publicnode.com https://eth.drpc.org https://arbitrum-one-rpc.publicnode.com https://arbitrum.drpc.org https://base-rpc.publicnode.com https://base.drpc.org https://robinhoodchain.blockscout.com https://eth.blockscout.com https://arbitrum.blockscout.com https://base.blockscout.com https://api.geckoterminal.com https://api.dexscreener.com; frame-src https://www.geckoterminal.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+/config.js
+  Cache-Control: no-cache, must-revalidate
+
+/assets/*
+  Cache-Control: public, max-age=86400
+
+/vendor/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8

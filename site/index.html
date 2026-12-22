@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- @head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05060A">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg?v=5ee22156dd" type="image/svg+xml">
+<link rel="icon" href="/icon-32.png?v=89b3c755f0" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=adbfe51b39">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/geist-var.woff2?v=c030052ec6" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/geist-mono-var.woff2?v=47e60e9245" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/sx.css?v=458e0f7ea8">
+<script src="/assets/js/boot.js?v=61a9557787"></script>
+<script src="/config.js?v=60a30c56bf"></script>
+<!-- @/head -->
+<title>SPYNX · Quantum-readiness terminal for Robinhood Chain</title>
+<meta name="description" content="Every signature leaves a key. SPYNX finds yours before Q-Day: scan any wallet or token for exposed public keys, bind a post-quantum key to your wallet, and trade with a live Robinhood Chain terminal.">
+<link rel="canonical" href="https://spynx.xyz/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SPYNX">
+<meta property="og:title" content="SPYNX · Every signature leaves a key.">
+<meta property="og:description" content="The quantum-readiness terminal for Robinhood Chain. Scan wallets and tokens for exposed public keys, bind a post-quantum key, watch every Pons launch live.">
+<meta property="og:url" content="https://spynx.xyz/">
+<meta property="og:image" content="https://spynx.xyz/assets/img/og-spynx-v2.jpg?v=29765a887c">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SPYNX · Every signature leaves a key.">
+<meta name="twitter:description" content="The quantum-readiness terminal for Robinhood Chain.">
+<meta name="twitter:image" content="https://spynx.xyz/assets/img/og-spynx-v2.jpg?v=29765a887c">
+<link rel="preload" as="image" type="image/avif" href="/assets/img/lab/plate-1920.avif?v=b53ca7295c" imagesrcset="/assets/img/lab/plate-1280.avif?v=7260507463 1280w, /assets/img/lab/plate-1920.avif?v=b53ca7295c 1920w, /assets/img/lab/plate-2880.avif?v=5c70801ec6 2880w, /assets/img/lab/plate-3840.avif?v=bb86e3b305 3840w" imagesizes="(max-width: 760px) 340vw, 140vw" fetchpriority="high">
+<link rel="stylesheet" href="/assets/css/home.css?v=44c3637ad3">
+</head>
+<body class="pg-home">
+<div class="bgfx" aria-hidden="true"></div>
+<!-- @tick -->
+<div class="tick" aria-label="Live chain ticker">
+  <div class="tick__pin">
+    <span class="tick__live"><i class="ldot" data-tick-dot></i>LIVE</span>
+    <span class="tick__i"><b>BLOCK</b><a data-tick-blocklink href="https://robinhoodchain.blockscout.com/blocks" target="_blank" rel="noopener"><em class="num" data-tick="block">—</em></a></span>
+    <span class="tick__i tick__gas"><b>GAS</b><em class="num" data-tick="gas">—</em></span>
+    <span class="tick__i tick__eth"><b>ETH</b><em class="num" data-tick="eth">—</em></span>
+  </div>
+  <div class="tick__rail"><div class="tick__track" data-tick-track></div></div>
+</div>
+<!-- @/tick -->
+<!-- @nav -->
+<header class="nav"><div class="wrap nav__in">
+  <a class="brand" href="/" aria-label="SPYNX home"><img class="brand__mark" src="/assets/img/mark.svg?v=3c3b6c1196" alt="" width="30" height="30"><span class="brand__word">SPYNX</span></a>
+  <nav class="nav__links" aria-label="Main">
+    <a class="nav__a" data-nav="app" href="/app">Terminal</a>
+    <a class="nav__a" data-nav="scan" href="/app#scan">Scan</a>
+    <a class="nav__a" data-nav="radar" href="/app#radar">Radar</a>
+    <a class="nav__a" data-nav="feed" href="/app#feed">Feed</a>
+    <a class="nav__a" data-nav="bind" href="/app#bind">Bind</a>
+    <a class="nav__a" data-nav="verify" href="/verify">Verify</a>
+    <a class="nav__a" data-nav="roadmap" href="/roadmap">Roadmap</a>
+    <a class="nav__a" data-nav="docs" href="/docs">Docs</a>
+  </nav>
+  <div class="nav__right">
+    <button class="kbtn" type="button" data-cmdk aria-label="Search an address or token (Command K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><span>Address, CA or command</span><kbd data-modkey>⌘K</kbd></button>
+    <a class="ico ico--soc" data-link="x" href="#" aria-label="SPYNX on X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg></a>
+    <a class="ico ico--soc" data-link="telegram" href="#" aria-label="SPYNX on Telegram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 4.2L18.3 19c-.2 1-.8 1.3-1.7.8l-4.7-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.8 8.8-7.9c.4-.3-.1-.5-.6-.2L6.2 13 1.5 11.5c-1-.3-1-1 .2-1.5L20 3c.9-.3 1.6.2 1.4 1.2z"/></svg></a>
+    <a class="btn btn--q btn--nav" href="/app" data-magnetic><span class="btn__t">Open</span><span class="btn__t2">terminal</span></a>
+    <button class="ico burger" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</div></header>
+<div class="menu" hidden>
+  <a class="menu__a" href="/app"><i>01</i>Terminal</a>
+  <a class="menu__a" href="/app#scan"><i>02</i>Q-Scan</a>
+  <a class="menu__a" href="/app#radar"><i>03</i>Token Radar</a>
+  <a class="menu__a" href="/app#feed"><i>04</i>Launch Feed</a>
+  <a class="menu__a" href="/app#bind"><i>05</i>Q-Bind</a>
+  <a class="menu__a" href="/verify"><i>06</i>Verify</a>
+  <a class="menu__a" href="/registry"><i>07</i>Registry</a>
+  <a class="menu__a" href="/roadmap"><i>08</i>Roadmap</a>
+  <a class="menu__a" href="/docs"><i>09</i>Docs</a>
+  <a class="menu__a" href="/token"><i>10</i>$SPYNX</a>
+  <div class="menu__soc"><a class="btn btn--sm" data-link="x" href="#">X</a><a class="btn btn--sm" data-link="telegram" href="#">Telegram</a><a class="btn btn--sm" data-link="github" href="#">GitHub</a></div>
+</div>
+<!-- @/nav -->
+
+<main>
+  <!-- ═════════ THE LAB (hero) ═════════ -->
+  <section class="lab" id="lab" aria-labelledby="heroT" data-lab>
+    <div class="lab__scene" data-lab-scene>
+      <div class="lab__stage" data-lab-stage>
+        <div class="lab__l lab__bg" data-depth="1">
+          <picture>
+            <source type="image/avif" srcset="/assets/img/lab/plate-1280.avif?v=7260507463 1280w, /assets/img/lab/plate-1920.avif?v=b53ca7295c 1920w, /assets/img/lab/plate-2880.avif?v=5c70801ec6 2880w, /assets/img/lab/plate-3840.avif?v=bb86e3b305 3840w" sizes="(max-width: 760px) 340vw, 140vw">
+            <source type="image/webp" srcset="/assets/img/lab/plate-1280.webp?v=b71e787574 1280w, /assets/img/lab/plate-1920.webp?v=8ec644df64 1920w, /assets/img/lab/plate-2880.webp?v=e847364706 2880w, /assets/img/lab/plate-3840.webp?v=c11535f5a4 3840w" sizes="(max-width: 760px) 340vw, 140vw">
+            <img class="lab__plate" data-lab-plate src="/assets/img/lab/plate-1920.jpg?v=3d3263ce5c" srcset="/assets/img/lab/plate-1280.jpg?v=899fc8a6cb 1280w, /assets/img/lab/plate-1920.jpg?v=3d3263ce5c 1920w, /assets/img/lab/plate-2880.jpg?v=d5e7520e74 2880w, /assets/img/lab/plate-3840.jpg?v=cf20e27238 3840w" sizes="(max-width: 760px) 340vw, 140vw" width="1920" height="1072" alt="" fetchpriority="high">
+          </picture>
+          <i class="lab__dark" aria-hidden="true"></i>
+          <img class="lab__gold" src="/assets/img/lab/gold.webp?v=1592a076c2" width="508" height="472" alt="" aria-hidden="true">
+          <img class="lab__leds" src="/assets/img/lab/leds.webp?v=9dcea33d14" width="725" height="700" alt="" aria-hidden="true">
+          <img class="lab__rim" src="/assets/img/lab/rim.webp?v=b869483ec7" width="1150" height="190" alt="" aria-hidden="true">
+        </div>
+        <canvas class="lab__fx" data-lab-fx aria-hidden="true"></canvas>
+        <div class="lab__l lab__catl" data-depth="1.6">
+          <div class="lab__cat" data-lab-cat>
+            <i class="lab__shadow" aria-hidden="true"></i>
+            <img class="lab__refl" src="/assets/img/lab/cat-refl.webp?v=798c926e21" width="360" height="814" alt="" aria-hidden="true">
+            <picture>
+              <source type="image/avif" srcset="/assets/img/lab/cat-420.avif?v=dbc19a6444 420w, /assets/img/lab/cat-720.avif?v=698052a31e 720w, /assets/img/lab/cat-1080.avif?v=a99b7e4a70 1080w" sizes="(max-width: 760px) 34vw, 19vh">
+              <img class="lab__catimg" src="/assets/img/lab/cat-720.webp?v=4247098f48" srcset="/assets/img/lab/cat-420.webp?v=3e57fcf9f7 420w, /assets/img/lab/cat-720.webp?v=4247098f48 720w, /assets/img/lab/cat-1080.webp?v=f89150bddf 1080w" sizes="(max-width: 760px) 34vw, 19vh" width="720" height="1628" alt="SPYNX, a robot Sphynx cat with glowing qubit eyes, sitting on a pedestal under a gold quantum computer" fetchpriority="high">
+            </picture>
+            <i class="lab__eye lab__eye--l" aria-hidden="true"><b></b></i><i class="lab__eye lab__eye--r" aria-hidden="true"><b></b></i>
+          </div>
+        </div>
+        <div class="lab__l lab__fogl" data-depth="2.6" aria-hidden="true"><i class="lab__fog lab__fog--a"></i><i class="lab__fog lab__fog--b"></i></div>
+        <div class="lab__l lab__hsl" data-depth="1">
+          <button class="hs hs--r" type="button" data-hs="seed" style="--x:59.6%;--y:25.6%;--dx:92px;--dy:36px"><i class="hs__dot"></i><i class="hs__ln"></i><span class="hs__pill"><b>Q-Seed</b><em data-hsv="seed">quantum pulse</em></span></button>
+          <button class="hs hs--r" type="button" data-hs="feed" style="--x:58.6%;--y:76.2%;--dx:120px;--dy:-22px"><i class="hs__dot"></i><i class="hs__ln"></i><span class="hs__pill"><b>Feed</b><em data-hsv="feed">Pons, live</em></span></button>
+        </div>
+        <div class="lab__l lab__hsl" data-depth="1.6"><div class="lab__cat lab__cat--hs">
+            <button class="hs hs--l" type="button" data-hs="scan" style="--x:66%;--y:18.8%;--dx:-92px;--dy:-26px"><i class="hs__dot"></i><i class="hs__ln"></i><span class="hs__pill"><b>Q-Scan</b><em data-hsv="scan">what the eyes see</em></span></button>
+            <button class="hs hs--r" type="button" data-hs="radar" style="--x:93%;--y:4.6%;--dx:104px;--dy:-14px"><i class="hs__dot"></i><i class="hs__ln"></i><span class="hs__pill"><b>Radar</b><em data-hsv="radar">holders, exposed</em></span></button>
+            <button class="hs hs--r" type="button" data-hs="bind" style="--x:72%;--y:37.6%;--dx:118px;--dy:8px"><i class="hs__dot"></i><i class="hs__ln"></i><span class="hs__pill"><b>Q-Bind</b><em data-hsv="bind">ML-DSA-65</em></span></button>
+        </div></div>
+      </div>
+      <div class="lab__vig" aria-hidden="true"></div>
+    </div>
+
+    <!-- HUD frame: brackets, scan line, edge rails with live data, control deck -->
+    <div class="lab__hud" aria-hidden="true">
+      <i class="br br--tl"></i><i class="br br--tr"></i><i class="br br--bl"></i><i class="br br--br"></i>
+      <i class="lab__scan"></i>
+      <i class="edge edge--l"></i><i class="edge edge--r"></i>
+    </div>
+
+    <div class="lab__copy">
+      <div class="eyebrow lab__eb"><span>Quantum-readiness terminal</span><b>·</b><span>Robinhood Chain</span></div>
+      <h1 id="heroT" class="lab__t"><span class="lab__tl">Every signature</span> <span class="lab__tl">leaves a <span class="au">key.</span></span></h1>
+      <p class="lab__sub"><span class="aut">SPYNX finds yours before <span class="nw">Q-Day.</span></span> Scan any wallet or token for exposed public keys, bind a post-quantum key to your wallet today, and trade with a live chain terminal.</p>
+      <div class="lab__cta">
+        <a class="btn btn--pri" href="/app#scan" data-magnetic>Scan a wallet<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn--q" href="/app" data-magnetic>Open terminal</a>
+      </div>
+      <div class="ca" id="caBox" data-state="soon" aria-live="polite">
+        <span class="ca__lbl">CA</span>
+        <div class="ca__v" id="caVal"><span class="ca__soon">CA coming soon</span></div>
+        <button class="ca__btn" id="caCopy" type="button" disabled aria-label="Copy contract address"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span class="copy__t">SOON</span></button>
+      </div>
+    </div>
+
+    <div class="lab__room" data-lab-room aria-hidden="true"></div>
+    <div class="lab__chips" aria-label="Explore the lab">
+      <button class="lchip" type="button" data-hs="scan"><i></i>Q-Scan</button><button class="lchip" type="button" data-hs="bind"><i></i>Q-Bind</button><button class="lchip" type="button" data-hs="radar"><i></i>Radar</button><button class="lchip" type="button" data-hs="feed"><i></i>Feed</button><button class="lchip" type="button" data-hs="seed"><i></i>Q-Seed</button>
+    </div>
+
+    <!-- left rail: chain readouts -->
+    <div class="rail rail--l" aria-label="Live chain readouts">
+      <div class="rail__hd"><i class="ldot" data-rail-dot></i><span>Robinhood Chain · 4663</span></div>
+      <a class="rd" data-rd="block" href="https://robinhoodchain.blockscout.com/blocks" target="_blank" rel="noopener"><span class="rd__k">Block</span><b class="rd__v num" data-r="block">—</b><i class="rd__tick" data-r-tick></i></a>
+      <div class="rd" data-rd="gas"><span class="rd__k">Gas</span><b class="rd__v num" data-r="gas">—</b></div>
+      <a class="rd" data-rd="seed" href="/app#seed"><span class="rd__k">Q-Seed</span><b class="rd__v num rd__hex" data-r="seed">—</b></a>
+      <a class="rd" data-rd="launches" href="/app#feed"><span class="rd__k">Pons launches · 1h</span><b class="rd__v num" data-r="launches">—</b></a>
+      <div class="rd" data-rd="txs" title="Robinhood Chain transactions per day: Blockscout daily count, updated by Blockscout once a day"><span class="rd__k">Txs / day</span><b class="rd__v num" data-r="txs">—</b></div>
+      <div class="rd" data-rd="scans" hidden><span class="rd__k">Wallets scanned</span><b class="rd__v num" data-r="scans">—</b></div>
+      <a class="rd" data-rd="binds" href="/registry" hidden><span class="rd__k">Q-Binds</span><b class="rd__v num" data-r="binds">—</b></a>
+    </div>
+
+    <!-- right rail: newest launches -->
+    <div class="rail rail--r" aria-label="Newest Pons launches">
+      <div class="rail__hd"><i class="ldot"></i><span>New on Pons</span><a class="rail__more" href="/app#feed">Feed</a></div>
+      <div class="nf" data-nf><div class="nf__track" data-nf-track><div class="nf__i sk" style="height:38px"></div><div class="nf__i sk" style="height:38px"></div><div class="nf__i sk" style="height:38px"></div><div class="nf__i sk" style="height:38px"></div></div></div>
+    </div>
+
+    <!-- bottom control deck -->
+    <div class="deck" aria-label="Lab status">
+      <a class="deck__c deck__exp" href="/app#radar" data-deck-exp>
+        <span class="deck__k">Exposure · <span data-dx-sym>hottest Pons token</span></span>
+        <span class="meter"><i data-dx-bar></i><b class="num" data-dx-pct>—</b></span>
+        <span class="deck__s" data-dx-s>% of supply in exposed wallets, top holders read on-chain</span>
+      </a>
+      <div class="deck__c deck__pulse">
+        <span class="deck__k">Chain pulse · txs per block</span>
+        <span class="deck__spark" data-pulse-spark></span>
+        <span class="deck__s"><b class="num" data-pulse-last>—</b> in the last block · <b class="num" data-pulse-bt>—</b> avg</span>
+      </div>
+      <span class="lab__hint" data-lab-hint><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1.5v-2a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v3.5a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.6-2.2L4.6 15a1.5 1.5 0 0 1 2.3-1.9L8 14.5"/></svg><span>Drag to look around</span></span>
+      <div class="deck__c deck__eng">
+        <span class="deck__k">Engine</span>
+        <span class="deck__v"><i class="ldot is-off" data-eng-dot></i><b data-eng>checking…</b></span>
+        <span class="deck__s" data-eng-s>/api/health</span>
+      </div>
+      <a class="deck__c deck__sig" href="/verify">
+        <span class="deck__k">Receipt signer</span>
+        <span class="deck__v num" data-signer>—</span>
+        <span class="deck__s">EIP-191, on every answer</span>
+      </a>
+    </div>
+
+    <!-- power-up -->
+    <div class="lab__boot" data-lab-boot aria-hidden="true">
+      <div class="boot__in"><span class="boot__k">Calibrating qubits…</span><b class="boot__t num" data-boot-t>300 K</b><i class="boot__bar"><i data-boot-bar></i></i></div>
+      <button class="boot__skip" type="button" data-boot-skip tabindex="-1">Skip</button>
+    </div>
+  </section>
+
+  <!-- hotspot panel (desktop card, mobile bottom sheet) -->
+  <div class="hsp" data-hsp hidden>
+    <div class="hsp__bg" data-hsp-close></div>
+    <div class="hsp__box" role="dialog" aria-modal="true" aria-labelledby="hspT" tabindex="-1">
+      <div class="hsp__art" data-living=""><img data-hsp-img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" width="960" height="356"></div>
+      <button class="dlg__x hsp__x" type="button" data-hsp-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="hsp__bd">
+        <div class="eyebrow"><b data-hsp-n>U1</b><span data-hsp-k>Live</span></div>
+        <h3 id="hspT" data-hsp-t>Q-Scan</h3>
+        <p data-hsp-p></p>
+        <div class="hsp__live" data-hsp-live></div>
+        <div class="hsp__cta"><a class="btn btn--pri btn--sm" data-hsp-go href="/app">Open in terminal<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><span class="hsp__src" data-hsp-src></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════ 01 WHAT Q-DAY MEANS (dolly toward the chandelier) ═════════ -->
+  <section class="qd" id="qday" aria-labelledby="qdT" data-qd>
+    <div class="qd__pin" data-qd-pin>
+      <div class="qd__bg" aria-hidden="true">
+        <div class="qd__a" data-qd-a data-living="plate"><picture>
+          <source type="image/avif" srcset="/assets/img/lab/plate-1280.avif?v=7260507463 1280w, /assets/img/lab/plate-1920.avif?v=b53ca7295c 1920w, /assets/img/lab/plate-2880.avif?v=5c70801ec6 2880w, /assets/img/lab/plate-3840.avif?v=bb86e3b305 3840w" sizes="(max-width: 760px) 340vw, 140vw">
+          <source type="image/webp" srcset="/assets/img/lab/plate-1280.webp?v=b71e787574 1280w, /assets/img/lab/plate-1920.webp?v=8ec644df64 1920w, /assets/img/lab/plate-2880.webp?v=e847364706 2880w, /assets/img/lab/plate-3840.webp?v=c11535f5a4 3840w" sizes="(max-width: 760px) 340vw, 140vw">
+          <img src="/assets/img/lab/plate-1920.jpg?v=3d3263ce5c" width="1920" height="1072" alt="" loading="lazy" decoding="async">
+        </picture></div>
+        <div class="qd__b" data-qd-b data-living="seed"><picture>
+          <source type="image/avif" srcset="/assets/img/lab/seed-1280.avif?v=834360d1d8 1280w, /assets/img/lab/seed-1920.avif?v=7074783a54 1920w, /assets/img/lab/seed-2752.avif?v=79628fd46c 2752w" sizes="100vw">
+          <source type="image/webp" srcset="/assets/img/lab/seed-1280.webp?v=e25a3d09f4 1280w, /assets/img/lab/seed-1920.webp?v=08734eeb46 1920w, /assets/img/lab/seed-2752.webp?v=cc3ae2d0ed 2752w" sizes="100vw">
+          <img src="/assets/img/lab/seed-1920.jpg?v=77cd668f60" width="1920" height="1072" alt="" loading="lazy" decoding="async">
+        </picture></div>
+        <i class="qd__shade"></i>
+      </div>
+      <div class="wrap qd__in">
+        <div class="qd__hd">
+          <div class="eyebrow"><b>01</b> What Q-Day means</div>
+          <h2 id="qdT">Harmless today.<br><span class="dim">A skeleton key on <span class="nw">Q-Day.</span></span></h2>
+        </div>
+        <div class="qd__steps">
+          <article class="qd__s is-on" data-qd-s="0">
+            <span class="qd__n num">I</span>
+            <h3>Every signature publishes a public key.</h3>
+            <p>Each transaction a wallet signs carries enough to rebuild its public key. SPYNX does it live, in your browser, on real Robinhood Chain transactions.</p>
+            <div class="qd__live"><span class="lbl"><i class="ldot"></i> Last key rebuilt here from a live tx</span><code class="qd__key" data-qd-key>waiting for the next block…</code><span class="qd__ok" data-qd-ok></span></div>
+          </article>
+          <article class="qd__s" data-qd-s="1">
+            <span class="qd__n num">II</span>
+            <h3>Shor's algorithm runs it backwards.</h3>
+            <p>Classical computers cannot get from a public key back to its private key. A large, fault-tolerant quantum computer running Shor's algorithm could, for secp256k1, the curve every EVM wallet uses.</p>
+            <div class="qd__eq" aria-hidden="true"><span>private key</span><i>→</i><span>public key</span><i class="au">⇢</i><span class="aut">private key</span><small>classical: one way · Shor: both ways</small></div>
+          </article>
+          <article class="qd__s" data-qd-s="2">
+            <span class="qd__n num">III</span>
+            <h3>Nobody knows the date.</h3>
+            <p>No countdown here, because nobody has a real one. Wallets that never signed keep their key behind a hash. Wallets that did are exposed. You can check which is which today.</p>
+            <div class="qd__eq qd__eq--2" aria-hidden="true"><span class="chip chip--sealed"><i></i>Sealed</span><span>never signed: key hidden</span><span class="chip chip--exposed"><i></i>Exposed</span><span>signed once: key public</span></div>
+          </article>
+        </div>
+        <div class="qd__prog" aria-hidden="true"><i data-qd-bar></i></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ 02–04 CHAPTERS ═════════ -->
+  <section class="ch ch--r" id="scan" aria-labelledby="chScanT">
+    <div class="ch__art" aria-hidden="true"><div class="ch__media" data-ch-img data-living="scan"><picture>
+      <source type="image/avif" srcset="/assets/img/lab/scan-1280.avif?v=a9e6792c58 1280w, /assets/img/lab/scan-1920.avif?v=1f472446db 1920w, /assets/img/lab/scan-2752.avif?v=e0a53a9df5 2752w" sizes="100vw">
+      <source type="image/webp" srcset="/assets/img/lab/scan-1280.webp?v=93de861d10 1280w, /assets/img/lab/scan-1920.webp?v=c65a22448c 1920w, /assets/img/lab/scan-2752.webp?v=2bd0b3e48b 2752w" sizes="100vw">
+      <img src="/assets/img/lab/scan-1920.jpg?v=93259d38f7" width="1920" height="1072" alt="" loading="lazy" decoding="async"></picture></div><i class="ch__shade"></i></div>
+    <div class="wrap ch__in">
+      <div class="ch__card rv">
+        <div class="ch__hd"><span class="eyebrow"><b>02</b> Q-Scan</span><span class="chip chip--live"><i></i>Live</span></div>
+        <h2 id="chScanT">Read any wallet<br><span class="dim">the way <span class="nw">Q-Day</span> would.</span></h2>
+        <p>Nonce, balances and first signature on Robinhood Chain, Ethereum, Arbitrum and Base. If the wallet has signed, SPYNX rebuilds its public key in your browser, proves it matches the address and grades the exposure from A to F.</p>
+        <div class="wg wg--scan" data-wg-scan>
+          <div class="wg__hd"><span class="lbl">Busy wallet, scanned live</span><span class="ex">EXAMPLE</span><span class="wg__meta num" data-ws-ms></span></div>
+          <div class="wg__bd">
+            <div class="ws__g"><span class="qg" data-ws-grade>·</span></div>
+            <div class="ws__t">
+              <div class="ws__row"><span class="chip chip--mute" data-ws-status>scanning…</span><a class="ws__addr num" data-ws-addr href="/scan/0x15d24b87794b22c283138149560136fce2e0aca1">0x15d2…aca1</a></div>
+              <div class="ws__kv"><span>Value at risk</span><b class="num" data-ws-var>—</b></div>
+              <div class="ws__kv"><span>Signed on</span><b class="num" data-ws-chains>—</b></div>
+              <div class="ws__kv ws__kv--key"><span>Public key</span><code data-ws-key>—</code></div>
+            </div>
+          </div>
+        </div>
+        <form class="ch__form" data-mini-scan autocomplete="off"><input class="inp" name="a" placeholder="0x… paste any wallet" spellcheck="false" aria-label="Wallet address to scan"><button class="btn btn--pri" type="submit">Scan</button></form>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch ch--l" id="bind" aria-labelledby="chBindT">
+    <div class="ch__art" aria-hidden="true"><div class="ch__media" data-ch-img data-living="bind"><picture>
+      <source type="image/avif" srcset="/assets/img/lab/bind-1280.avif?v=9ebe0f7e1e 1280w, /assets/img/lab/bind-1920.avif?v=b4d4b0f2e1 1920w, /assets/img/lab/bind-2752.avif?v=279c85fc5c 2752w" sizes="100vw">
+      <source type="image/webp" srcset="/assets/img/lab/bind-1280.webp?v=8e9bf881fb 1280w, /assets/img/lab/bind-1920.webp?v=c4740cacc1 1920w, /assets/img/lab/bind-2752.webp?v=2cc039ab86 2752w" sizes="100vw">
+      <img src="/assets/img/lab/bind-1920.jpg?v=2a9d3cd0e7" width="1920" height="1072" alt="" loading="lazy" decoding="async"></picture></div><i class="ch__shade"></i></div>
+    <div class="wrap ch__in">
+      <div class="ch__card ch__card--vi rv">
+        <div class="ch__hd"><span class="eyebrow"><b>03</b> Q-Bind</span><span class="chip chip--live"><i></i>Live</span></div>
+        <h2 id="chBindT">Bind a post-quantum key<br><span class="dim">to your wallet today.</span></h2>
+        <p>Generate an ML-DSA-65 key (NIST FIPS 204) in your browser, sign one message with your wallet and with the new key, and the binding joins a public registry anyone can re-verify. The secret file never leaves your device.</p>
+        <div class="wg wg--bind">
+          <div class="wg__hd"><span class="lbl">The message you sign, with the live block</span><span class="wg__meta num" data-wb-count hidden></span></div>
+          <pre class="wb__msg">SPYNX Q-Bind v1
+wallet: 0x&lt;you&gt;
+chain: 4663
+pq-alg: ML-DSA-65
+pq-pubkey-sha3-256: 0x&lt;made in your browser&gt;
+robinhood-block: <span class="cy" data-pv-block>…</span>
+issued: <span data-pv-now>…</span></pre>
+          <div class="wb__sig"><span><i class="ldot"></i>EIP-191 wallet signature</span><span><i class="ldot ldot--vi"></i>ML-DSA-65 signature</span></div>
+        </div>
+        <div class="ch__cta"><a class="btn btn--pri" href="/app#bind" data-magnetic>Create a Q-Bind</a><a class="btn btn--ghost" href="/registry">Public registry</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch ch--r ch--seed" id="seed" aria-labelledby="chSeedT">
+    <div class="ch__art" aria-hidden="true"><div class="ch__media" data-ch-img data-living="seed"><picture>
+      <source type="image/avif" srcset="/assets/img/lab/seed-1280.avif?v=834360d1d8 1280w, /assets/img/lab/seed-1920.avif?v=7074783a54 1920w, /assets/img/lab/seed-2752.avif?v=79628fd46c 2752w" sizes="100vw">
+      <source type="image/webp" srcset="/assets/img/lab/seed-1280.webp?v=e25a3d09f4 1280w, /assets/img/lab/seed-1920.webp?v=08734eeb46 1920w, /assets/img/lab/seed-2752.webp?v=cc3ae2d0ed 2752w" sizes="100vw">
+      <img src="/assets/img/lab/seed-1920.jpg?v=77cd668f60" width="1920" height="1072" alt="" loading="lazy" decoding="async"></picture></div><i class="ch__shade"></i></div>
+    <div class="wrap ch__in">
+      <div class="ch__card rv">
+        <div class="ch__hd"><span class="eyebrow"><b>04</b> Q-Seed</span><span class="chip chip--live"><i></i>Live</span></div>
+        <h2 id="chSeedT">Randomness from a quantum source,<br><span class="dim">signed every hour.</span></h2>
+        <p>Each pulse mixes 32 bytes from a public quantum random number generator with the latest Robinhood Chain block hash and the previous seed, and the engine signs it. Fair Pick turns a pulse into a draw anyone can recompute.</p>
+        <div class="wg wg--seed" data-wg-seed>
+          <div class="wg__hd"><span class="lbl">Latest pulse</span><b class="wq__n num" data-wq-n>#—</b><span class="wg__meta num" data-wq-hour></span></div>
+          <code class="wq__seed num" data-wq-seed>loading the latest pulse…</code>
+          <div class="wq__f"><span>seed = keccak256(qrng ‖ blockhash ‖ prevSeed)</span></div>
+          <div class="wq__chk"><span data-wq-c1><i class="ldot is-off"></i>seed recomputed here</span><span data-wq-c2><i class="ldot is-off"></i>engine signature</span><span data-wq-c3><i class="ldot is-off"></i>block <b class="num" data-wq-block>—</b></span></div>
+        </div>
+        <div class="ch__cta"><a class="btn btn--pri" href="/app#seed" data-magnetic>Open Q-Seed</a><a class="btn btn--ghost" href="/verify#seed">Verify a pulse</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ 05 THE TRADING WALL ═════════ -->
+  <section class="sec wall" id="wall" aria-labelledby="wallT">
+    <div class="sec__rule"></div>
+    <div class="wrap">
+      <div class="sec__hd">
+        <div><div class="eyebrow rv"><b>05</b> The trading wall</div><h2 id="wallT" class="rv">Built for traders<br><span class="dim">who stay all night.</span></h2></div>
+        <p class="rv">Every Pons launch the moment it lands, with the share of supply behind exposed keys read straight from the chain. Live ticker, ⌘K to paste anything, keyboard shortcuts, copy and explorer links on every row.</p>
+      </div>
+      <div class="mon rv">
+        <div class="mon__bezel">
+          <div class="mon__bar"><span class="mon__brand">SPYNX</span><span class="mon__sep"></span><span class="ldot"></span><span class="mon__t">Launch feed · Pons · Robinhood Chain 4663</span><span class="mon__meta num" data-tp-meta>loading…</span><span class="ex" data-ex hidden>EXAMPLE</span></div>
+          <div class="mon__scr">
+            <div class="mon__feed">
+              <div class="tbl-wrap"><table class="tbl tbl--wall"><thead><tr><th>Age</th><th>Token</th><th>Stage</th><th class="r">Mcap</th><th class="r">Vol 24h</th><th class="r">Trades</th><th class="r">Tax</th><th>Quote</th></tr></thead><tbody data-tp-rows></tbody></table></div>
+            </div>
+            <div class="mon__radar" data-pv="radar">
+              <div class="mr__hd"><span class="lbl">Radar · trending</span><a class="mr__sym" data-mr-sym href="/app#radar">—</a></div>
+              <div class="donut">
+                <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" stroke="#1E1B17" stroke-width="10" fill="none"/><circle class="donut__arc" data-mr-arc cx="60" cy="60" r="50" stroke="url(#mrG)" stroke-width="10" fill="none" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 60 60)"/><circle cx="60" cy="60" r="40" stroke="rgba(226,184,104,.18)" stroke-width="1" fill="none" stroke-dasharray="1 3"/><defs><linearGradient id="mrG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2D898"/><stop offset=".5" stop-color="#E2B868"/><stop offset="1" stop-color="#FF4D6A"/></linearGradient></defs></svg>
+                <div class="donut__c"><b class="num" data-mr-pct>—</b><span>exposed</span></div>
+              </div>
+              <div class="mr__kv"><span>Top 10, pools excluded</span><b class="num" data-mr-top10>—</b></div>
+              <div class="mr__kv"><span>Holders read on-chain</span><b class="num" data-mr-n>—</b></div>
+              <div class="mr__kv"><span>Market cap</span><b class="num" data-mr-mcap>—</b></div>
+              <a class="btn btn--q btn--sm mr__go" data-mr-go href="/app#radar">Open in Radar</a>
+            </div>
+          </div>
+          <i class="mon__glare" aria-hidden="true"></i>
+        </div>
+        <div class="mon__foot"><span class="mon__led"></span><span class="mon__led"></span><span class="mon__led"></span><span class="mon__lbl">SPYNX / LAB-01</span></div>
+      </div>
+      <div class="inst">
+        <a class="in rv" href="/app#scan"><span class="in__id">U1</span><b>Q-Scan</b><span>Wallet exposure on four chains, A to F.</span></a>
+        <a class="in rv" href="/app#radar"><span class="in__id">U2</span><b>Token Radar</b><span>Supply behind exposed keys, holders labelled.</span></a>
+        <a class="in rv" href="/app#feed"><span class="in__id">U3</span><b>Launch Feed</b><span>Every Pons launch, filters and movers.</span></a>
+        <a class="in rv" href="/app#bind"><span class="in__id">U4</span><b>Q-Bind</b><span>ML-DSA-65 key bound to your wallet.</span></a>
+        <a class="in rv" href="/app#watch"><span class="in__id">U5</span><b>Watchlist &amp; alerts</b><span>Moves, volume spikes, new launches.</span></a>
+        <a class="in rv" href="/app#seed"><span class="in__id">U6</span><b>Q-Seed</b><span>Hourly quantum pulse and Fair Pick.</span></a>
+        <a class="in rv" href="/docs"><span class="in__id">U7</span><b>Agent API + MCP</b><span>The same checks for agents, signed.</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ 06 CRYOSTAT ROADMAP ═════════ -->
+  <section class="sec cryo" id="road" aria-labelledby="rdT">
+    <div class="sec__rule"></div>
+    <div class="wrap">
+      <div class="sec__hd">
+        <div><div class="eyebrow rv"><b>06</b> Roadmap</div><h2 id="rdT" class="rv">Cooled stage by stage.<br><span class="dim">All of it running today.</span></h2></div>
+        <p class="rv">A dilution refrigerator gets colder at every plate on the way down to the qubits. SPYNX is laid out the same way, from reading the chain at the top plate to the agent tools at the coldest one. Every plate runs today: no promises, no dates. <a class="lnk" href="/roadmap">Plate by plate</a></p>
+      </div>
+      <div class="cryo__body">
+        <div class="cryo__rig" aria-hidden="true">
+          <i class="cryo__rod cryo__rod--a"></i><i class="cryo__rod cryo__rod--b"></i><i class="cryo__rod cryo__rod--c"></i>
+          <i class="cryo__flow" data-cryo-flow></i>
+        </div>
+        <ol class="cryo__st">
+          <li class="cs cs--live" data-cs>
+            <div class="cs__plate"><b class="num">300 K</b><span class="chip chip--live"><i></i>Live</span></div>
+            <div class="cs__it"><span>Q-Scan</span><span>Token Radar</span><span>Launch Feed</span><span>Watchlist &amp; alerts</span></div>
+          </li>
+          <li class="cs cs--live" data-cs>
+            <div class="cs__plate"><b class="num">4 K</b><span class="chip chip--live"><i></i>Live</span></div>
+            <div class="cs__it"><span>Q-Bind</span><span>Q-Bind registry</span><span>Verify page</span></div>
+          </li>
+          <li class="cs cs--live" data-cs>
+            <div class="cs__plate"><b class="num">100 mK</b><span class="chip chip--live"><i></i>Live</span></div>
+            <div class="cs__it"><span>Q-Seed</span><span>Fair Pick</span></div>
+          </li>
+          <li class="cs cs--live" data-cs>
+            <div class="cs__plate"><b class="num">10 mK</b><span class="chip chip--live"><i></i>Live</span></div>
+            <div class="cs__it"><span>Agent API</span><span>MCP tools</span></div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ 07 VERIFY STRIP ═════════ -->
+  <section class="sec sec--tight vstrip" id="proof" aria-labelledby="pfT">
+    <div class="sec__rule"></div>
+    <div class="wrap">
+      <div class="vs__hd"><div class="eyebrow rv"><b>07</b> Don't trust the cat</div><h2 id="pfT" class="rv">Every claim comes <span class="dim">with the math.</span></h2><a class="btn btn--q rv" href="/verify" data-magnetic>Open the verify page</a></div>
+      <ol class="vs">
+        <li class="rv"><span class="vs__n">A</span><b>Public key → address</b><code>keccak256(pubkey)[12:] == address</code></li>
+        <li class="rv"><span class="vs__n">B</span><b>Both Q-Bind signatures</b><code>ecrecover ✓ · ML-DSA-65.verify ✓</code></li>
+        <li class="rv"><span class="vs__n">C</span><b>The Q-Seed chain</b><code>keccak256(qrng ‖ hash ‖ prev)</code></li>
+        <li class="rv"><span class="vs__n">D</span><b>Any signed response</b><code>receipt.signer == engine</code></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ═════════ 08 $SPYNX ═════════ -->
+  <section class="sec tk" id="token" aria-labelledby="tkT">
+    <div class="sec__rule"></div>
+    <div class="wrap tk__in">
+      <div class="tk__art rv" aria-hidden="true">
+        <i class="tk__halo"></i>
+        <div class="tk__cat" data-living="cat"><picture><source type="image/avif" srcset="/assets/img/lab/cat-720.avif?v=698052a31e 720w, /assets/img/lab/cat-1080.avif?v=a99b7e4a70 1080w" sizes="(max-width: 900px) 46vw, 300px"><img src="/assets/img/lab/cat-720.webp?v=4247098f48" srcset="/assets/img/lab/cat-720.webp?v=4247098f48 720w, /assets/img/lab/cat-1080.webp?v=f89150bddf 1080w" sizes="(max-width: 900px) 46vw, 300px" width="720" height="1628" alt="" loading="lazy" decoding="async"></picture></div>
+        <i class="tk__ped"></i>
+      </div>
+      <div class="tk__copy">
+        <div class="eyebrow rv"><b>08</b> $SPYNX on Pons</div>
+        <h2 id="tkT" class="rv">The token behind<br><span class="au">the terminal.</span></h2>
+        <p class="rv">Every SPYNX tool is free. $SPYNX is the community token of the project, <span data-when-ca="launched on Pons on Robinhood Chain">on Pons on Robinhood Chain</span>. Nothing is locked behind a balance: the $SPYNX panel shows the token's own holders and exposure to everyone, like every other tool. No yield, no staking, no tiers.</p>
+        <ol class="tk__steps rv">
+          <li><b>1</b><span>Get ETH on Robinhood Chain in a wallet like MetaMask or Rabby.</span></li>
+          <li><b>2</b><span>Copy the contract address from the top of this page. It is the only official one.</span></li>
+          <li><b>3</b><span>Open it on Pons, check the settings on <a class="lnk" href="/verify">/verify</a>, then trade.</span></li>
+        </ol>
+        <div class="tk__cta rv"><a class="btn btn--pri" data-link="buy" href="#" data-magnetic>Buy on Pons</a><a class="btn btn--ghost" href="/token">How it works</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- @footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="/"><img class="brand__mark" src="/assets/img/mark.svg?v=3c3b6c1196" alt="" width="30" height="30"><span class="brand__word">SPYNX</span></a>
+        <p>The quantum-readiness terminal for Robinhood Chain. Every signature leaves a key. SPYNX finds yours before Q-Day.</p>
+      </div>
+      <div><h4>Terminal</h4><ul><li><a href="/app#scan">Q-Scan</a></li><li><a href="/app#radar">Token Radar</a></li><li><a href="/app#feed">Launch Feed</a></li><li><a href="/app#bind">Q-Bind</a></li><li><a href="/app#seed">Q-Seed</a></li></ul></div>
+      <div><h4>Proof</h4><ul><li><a href="/verify">Verify</a></li><li><a href="/registry">Q-Bind registry</a></li><li><a href="/docs">API &amp; MCP</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/roadmap">Roadmap</a></li></ul></div>
+      <div><h4>Official</h4><ul><li><a href="/token">$SPYNX</a></li><li><a data-link="x" href="#">X</a></li><li><a data-link="telegram" href="#">Telegram</a></li><li><a data-link="github" href="#">GitHub</a></li></ul></div>
+    </div>
+    <div class="foot__big" aria-hidden="true">SPYNX</div>
+    <div class="foot__bot"><span>© 2026 SPYNX</span><span>ROBINHOOD CHAIN · 4663 · ML-DSA-65 · FIPS 204</span></div>
+  </div>
+</footer>
+<!-- @/footer -->
+<div class="grain" aria-hidden="true"></div>
+<!-- @scripts -->
+<script src="/vendor/gsap.min.js?v=2d26f4c060"></script>
+<script src="/vendor/ScrollTrigger.min.js?v=489bcf6d9c"></script>
+<script src="/assets/js/core.js?v=92f256bcaa"></script>
+<script src="/assets/js/chain.js?v=c5f94c1b22"></script>
+<script src="/wallet.js?v=9a780e3188"></script>
+<script src="/assets/js/living.js?v=c65c1e087e"></script>
+<!-- @/scripts -->
+<script src="/vendor/noble-sxc-0.8.0.min.js?v=d0ba3a8aef"></script>
+<script src="/assets/js/kit/recover.js?v=3989ae917a"></script>
+<script src="/assets/js/kit/verify.js?v=9655df408a"></script>
+<script src="/assets/js/lab.js?v=5212c8edb8"></script>
+<script src="/assets/js/home.js?v=429725e61d"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# SPYNX
+
+> SPYNX is a quantum-readiness terminal for Robinhood Chain (chainId 4663). Every Ethereum-style wallet that has signed a transaction has published its public key; a large fault-tolerant quantum computer running Shor's algorithm could derive the private key from it. Nobody knows when such a computer will exist. SPYNX shows which wallets are exposed and how much value sits behind them, reads Pons token launches live, publishes an hourly quantum-randomness pulse, and lets anyone bind a post-quantum ML-DSA-65 key to a wallet. SPYNX does not run on a quantum computer.
+
+All endpoints are free, need no key, return JSON with CORS *, and end every JSON response with an EIP-191 "receipt" signed by the SPYNX engine key (signer: GET /api/health). Rate limits are per IP.
+
+## API (base https://spynx.xyz)
+- [Health and signer](https://spynx.xyz/api/health): engine status and the receipt signer address
+- [Chain ticker](https://spynx.xyz/api/chain): latest Robinhood Chain block, block hash, gas (gwei), ETH/USD
+- [Q-Scan](https://spynx.xyz/api/scan?address=0x15d24b87794b22c283138149560136fce2e0aca1): exposure of an address on Robinhood Chain, Ethereum, Arbitrum and Base; nonce, balances, Robinhood tokens, first transaction, recovered public key with proof, value at risk, Q-Grade A–F with reasons
+- [Recover a public key](https://spynx.xyz/api/recover?chain=4663&tx=0x7abca8191531f7f2502e995acbc07e6fc529721dd86e05c7675566fdb955ce33): secp256k1 public key from any signed transaction (legacy, EIP-155, 2930, 1559, 4844, 7702)
+- [Token Radar](https://spynx.xyz/api/token?ca=0x07ebb29a38fbcb41563817e5e19f2cec619c90d2): Pons settings read live (quote, fee recipient, creator tax, stage, deployer, buyback), market data, top holders with labels and exposure, % of supply in exposed wallets, flags
+- [Launch Feed](https://spynx.xyz/api/feed?sort=new&limit=20): newest Pons launches on Robinhood Chain (sort=new|volume|mcap; filters stage, quote, maxTax, minVol, minMcap, q)
+- [Q-Seed](https://spynx.xyz/api/seed/latest): hourly pulse, seed = keccak256(qrng ‖ blockHash ‖ prevSeed), signed and chained; /api/seed/<n>, /api/seed?from=&to=
+- Fair Pick: POST /api/pick {n, entries, count}: deterministic draw from a pulse anyone can recompute
+- Q-Bind: POST /api/bind {message, walletSig, pqPub, pqSig}; GET /api/bind/<address>; GET /api/registry
+- [Stats](https://spynx.xyz/api/stats)
+
+## MCP
+- Endpoint: https://spynx.xyz/mcp (Streamable HTTP, JSON-RPC, no key)
+- Tools: scan_address, token_radar, launch_feed, latest_seed, verify_binding
+
+## Docs
+- [API and MCP docs](https://spynx.xyz/docs)
+- [Verify it yourself](https://spynx.xyz/verify)

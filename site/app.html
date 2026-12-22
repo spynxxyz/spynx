@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- @head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05060A">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg?v=5ee22156dd" type="image/svg+xml">
+<link rel="icon" href="/icon-32.png?v=89b3c755f0" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=adbfe51b39">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/geist-var.woff2?v=c030052ec6" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/geist-mono-var.woff2?v=47e60e9245" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/sx.css?v=458e0f7ea8">
+<script src="/assets/js/boot.js?v=61a9557787"></script>
+<script src="/config.js?v=60a30c56bf"></script>
+<!-- @/head -->
+<title>SPYNX Terminal · Q-Scan, Token Radar, Launch Feed, Q-Bind</title>
+<meta name="description" content="The SPYNX terminal for Robinhood Chain: your Q-Grade, wallet and token exposure scans, a live Pons launch feed, watchlist alerts, post-quantum Q-Bind and the hourly Q-Seed pulse.">
+<link rel="canonical" href="https://spynx.xyz/app">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SPYNX">
+<meta property="og:title" content="SPYNX Terminal · Every signature leaves a key.">
+<meta property="og:description" content="Scan any wallet or token on Robinhood Chain for exposed public keys, watch every Pons launch live, bind a post-quantum key.">
+<meta property="og:url" content="https://spynx.xyz/app">
+<meta property="og:image" content="https://spynx.xyz/assets/img/og-spynx-v2.jpg?v=29765a887c">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://spynx.xyz/assets/img/og-spynx-v2.jpg?v=29765a887c">
+<link rel="stylesheet" href="/assets/css/app.css?v=783e2be801">
+</head>
+<body class="pg-app">
+<div class="bgfx bgfx--lab" data-living="backdrop" aria-hidden="true"></div>
+<!-- @tick -->
+<div class="tick" aria-label="Live chain ticker">
+  <div class="tick__pin">
+    <span class="tick__live"><i class="ldot" data-tick-dot></i>LIVE</span>
+    <span class="tick__i"><b>BLOCK</b><a data-tick-blocklink href="https://robinhoodchain.blockscout.com/blocks" target="_blank" rel="noopener"><em class="num" data-tick="block">—</em></a></span>
+    <span class="tick__i tick__gas"><b>GAS</b><em class="num" data-tick="gas">—</em></span>
+    <span class="tick__i tick__eth"><b>ETH</b><em class="num" data-tick="eth">—</em></span>
+  </div>
+  <div class="tick__rail"><div class="tick__track" data-tick-track></div></div>
+</div>
+<!-- @/tick -->
+<!-- @nav -->
+<header class="nav"><div class="wrap nav__in">
+  <a class="brand" href="/" aria-label="SPYNX home"><img class="brand__mark" src="/assets/img/mark.svg?v=3c3b6c1196" alt="" width="30" height="30"><span class="brand__word">SPYNX</span></a>
+  <nav class="nav__links" aria-label="Main">
+    <a class="nav__a" data-nav="app" href="/app">Terminal</a>
+    <a class="nav__a" data-nav="scan" href="/app#scan">Scan</a>
+    <a class="nav__a" data-nav="radar" href="/app#radar">Radar</a>
+    <a class="nav__a" data-nav="feed" href="/app#feed">Feed</a>
+    <a class="nav__a" data-nav="bind" href="/app#bind">Bind</a>
+    <a class="nav__a" data-nav="verify" href="/verify">Verify</a>
+    <a class="nav__a" data-nav="roadmap" href="/roadmap">Roadmap</a>
+    <a class="nav__a" data-nav="docs" href="/docs">Docs</a>
+  </nav>
+  <div class="nav__right">
+    <button class="kbtn" type="button" data-cmdk aria-label="Search an address or token (Command K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><span>Address, CA or command</span><kbd data-modkey>⌘K</kbd></button>
+    <a class="ico ico--soc" data-link="x" href="#" aria-label="SPYNX on X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg></a>
+    <a class="ico ico--soc" data-link="telegram" href="#" aria-label="SPYNX on Telegram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 4.2L18.3 19c-.2 1-.8 1.3-1.7.8l-4.7-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.8 8.8-7.9c.4-.3-.1-.5-.6-.2L6.2 13 1.5 11.5c-1-.3-1-1 .2-1.5L20 3c.9-.3 1.6.2 1.4 1.2z"/></svg></a>
+    <a class="btn btn--q btn--nav" href="/app" data-magnetic><span class="btn__t">Open</span><span class="btn__t2">terminal</span></a>
+    <button class="ico burger" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</div></header>
+<div class="menu" hidden>
+  <a class="menu__a" href="/app"><i>01</i>Terminal</a>
+  <a class="menu__a" href="/app#scan"><i>02</i>Q-Scan</a>
+  <a class="menu__a" href="/app#radar"><i>03</i>Token Radar</a>
+  <a class="menu__a" href="/app#feed"><i>04</i>Launch Feed</a>
+  <a class="menu__a" href="/app#bind"><i>05</i>Q-Bind</a>
+  <a class="menu__a" href="/verify"><i>06</i>Verify</a>
+  <a class="menu__a" href="/registry"><i>07</i>Registry</a>
+  <a class="menu__a" href="/roadmap"><i>08</i>Roadmap</a>
+  <a class="menu__a" href="/docs"><i>09</i>Docs</a>
+  <a class="menu__a" href="/token"><i>10</i>$SPYNX</a>
+  <div class="menu__soc"><a class="btn btn--sm" data-link="x" href="#">X</a><a class="btn btn--sm" data-link="telegram" href="#">Telegram</a><a class="btn btn--sm" data-link="github" href="#">GitHub</a></div>
+</div>
+<!-- @/nav -->
+<main class="term" id="main">
+  <aside class="rail" aria-label="Terminal">
+    <a class="cr" href="/" title="Back to the lab">
+      <span class="cr__av" data-living="avatar"><picture><source srcset="/assets/img/lab/avatar-160.webp?v=27fc948d9b 1x, /assets/img/lab/avatar-320.webp?v=2074f66796 2x" type="image/webp"><img src="/assets/img/lab/avatar-160.jpg?v=f9be9a85dd" width="44" height="44" alt=""></picture></span>
+      <span class="cr__t"><b>SPYNX Lab</b><em><i class="ldot"></i><span data-cr-block>Control room</span></em></span>
+    </a>
+    <div class="who" data-who>
+      <div class="who__off">
+        <span class="lbl">Not connected</span>
+        <button class="btn btn--q btn--sm who__btn" type="button" data-wallet data-label="Connect wallet"><span data-ic="wallet"></span><span class="connect__t">Connect wallet</span></button>
+      </div>
+    </div>
+    <nav class="rail__nav" aria-label="Panes">
+      <span class="rail__g">You</span>
+      <a class="rail__a" href="/app#overview" data-pane="overview"><span data-ic="grid"></span><span>Overview</span><kbd>G O</kbd></a>
+      <a class="rail__a" href="/app#bind" data-pane="bind"><span data-ic="bind"></span><span>Q-Bind</span><kbd>G B</kbd></a>
+      <a class="rail__a" href="/app#watch" data-pane="watch"><span data-ic="star"></span><span>Watchlist</span><b class="rail__n" data-watch-n hidden>0</b><kbd>G W</kbd></a>
+      <span class="rail__g">Markets</span>
+      <a class="rail__a" href="/app#feed" data-pane="feed"><span data-ic="feed"></span><span>Launch Feed</span><b class="rail__n is-cy" data-feed-n hidden>0</b><kbd>G F</kbd></a>
+      <a class="rail__a" href="/app#radar" data-pane="radar"><span data-ic="radar"></span><span>Token Radar</span><kbd>G R</kbd></a>
+      <a class="rail__a" href="/app#token" data-pane="token"><span data-ic="chart"></span><span>$SPYNX</span></a>
+      <span class="rail__g">Security</span>
+      <a class="rail__a" href="/app#scan" data-pane="scan"><span data-ic="scan"></span><span>Q-Scan</span><kbd>G S</kbd></a>
+      <a class="rail__a" href="/app#seed" data-pane="seed"><span data-ic="seed"></span><span>Q-Seed · Fair Pick</span><kbd>G Q</kbd></a>
+      <a class="rail__a" href="/verify"><span data-ic="shield"></span><span>Verify</span><kbd>G V</kbd></a>
+    </nav>
+    <div class="rail__ft">
+      <div class="seg dens" role="group" aria-label="Row density"><button type="button" data-density="comfortable" aria-pressed="true">Comfort</button><button type="button" data-density="compact" aria-pressed="false">Compact</button></div>
+      <button class="rail__kb" type="button" data-help><span data-ic="kb"></span>Shortcuts<kbd>?</kbd></button>
+    </div>
+  </aside>
+  <section class="stage" aria-live="polite">
+    <header class="stage__hd">
+      <div class="stage__art" data-living="" aria-hidden="true"></div>
+      <div class="stage__l">
+        <div class="stage__crumb lbl"><a href="/app">Terminal</a><span>/</span><span data-crumb>—</span></div>
+        <h1 class="stage__t" data-title>Terminal</h1>
+        <p class="stage__d" data-desc></p>
+      </div>
+      <div class="stage__r" data-stage-r></div>
+    </header>
+    <div class="pane" id="pane"></div>
+  </section>
+</main>
+<footer class="sbar" aria-label="Status">
+  <span class="sbar__i"><i class="ldot" data-sb-dot></i><b>ENGINE</b><span data-sb-engine>checking…</span></span>
+  <span class="sbar__i"><b>SIGNER</b><span data-sb-signer>—</span></span>
+  <span class="sbar__i"><b>RPC</b><span data-sb-rpc>—</span></span>
+  <span class="sbar__i sbar__sp"></span>
+  <span class="sbar__i"><b>4663</b>Robinhood Chain</span>
+  <span class="sbar__i"><a href="/verify">Verify every number</a></span>
+</footer>
+<div class="grain" aria-hidden="true"></div>
+<!-- @scripts -->
+<script src="/vendor/gsap.min.js?v=2d26f4c060"></script>
+<script src="/vendor/ScrollTrigger.min.js?v=489bcf6d9c"></script>
+<script src="/assets/js/core.js?v=92f256bcaa"></script>
+<script src="/assets/js/chain.js?v=c5f94c1b22"></script>
+<script src="/wallet.js?v=9a780e3188"></script>
+<script src="/assets/js/living.js?v=c65c1e087e"></script>
+<!-- @/scripts -->
+<script src="/vendor/noble-sxc-0.8.0.min.js?v=d0ba3a8aef"></script>
+<script src="/assets/js/kit/recover.js?v=3989ae917a"></script>
+<script src="/assets/js/kit/verify.js?v=9655df408a"></script>
+<script src="/assets/js/app.js?v=0c50ef99d7"></script>
+<script src="/assets/js/app-scan.js?v=e6babfb942"></script>
+<script src="/assets/js/app-radar.js?v=9688187a9c"></script>
+<script src="/assets/js/app-feed.js?v=434832483c"></script>
+<script src="/assets/js/app-bind.js?v=ee175a28ae"></script>
+<script src="/assets/js/app-seed.js?v=5b001553fc"></script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+/scan/* /app 200
+/radar/* /app 200
+/terminal /app 301

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- @head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05060A">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg?v=5ee22156dd" type="image/svg+xml">
+<link rel="icon" href="/icon-32.png?v=89b3c755f0" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=adbfe51b39">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/geist-var.woff2?v=c030052ec6" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/geist-mono-var.woff2?v=47e60e9245" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/sx.css?v=458e0f7ea8">
+<script src="/assets/js/boot.js?v=61a9557787"></script>
+<script src="/config.js?v=60a30c56bf"></script>
+<!-- @/head -->
+<title>API & MCP docs · SPYNX</title>
+<meta name="description" content="The SPYNX engine API and MCP server: Q-Scan, key recovery, Token Radar, Launch Feed, Q-Seed, Fair Pick and Q-Bind. Free, no key, every response signed.">
+<link rel="canonical" href="https://spynx.xyz/docs">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SPYNX">
+<meta property="og:title" content="SPYNX API & MCP · every response signed">
+<meta property="og:description" content="The SPYNX engine API and MCP server: Q-Scan, key recovery, Token Radar, Launch Feed, Q-Seed, Fair Pick and Q-Bind. Free, no key, every response signed.">
+<meta property="og:url" content="https://spynx.xyz/docs">
+<meta property="og:image" content="https://spynx.xyz/assets/img/og-spynx-v2.jpg?v=29765a887c">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://spynx.xyz/assets/img/og-spynx-v2.jpg?v=29765a887c">
+<link rel="stylesheet" href="/assets/css/pages.css?v=1d255df261">
+</head>
+<body class="pg-docs">
+<div class="bgfx bgfx--lab" data-living="backdrop" aria-hidden="true"></div>
+<!-- @tick -->
+<div class="tick" aria-label="Live chain ticker">
+  <div class="tick__pin">
+    <span class="tick__live"><i class="ldot" data-tick-dot></i>LIVE</span>
+    <span class="tick__i"><b>BLOCK</b><a data-tick-blocklink href="https://robinhoodchain.blockscout.com/blocks" target="_blank" rel="noopener"><em class="num" data-tick="block">—</em></a></span>
+    <span class="tick__i tick__gas"><b>GAS</b><em class="num" data-tick="gas">—</em></span>
+    <span class="tick__i tick__eth"><b>ETH</b><em class="num" data-tick="eth">—</em></span>
+  </div>
+  <div class="tick__rail"><div class="tick__track" data-tick-track></div></div>
+</div>
+<!-- @/tick -->
+<!-- @nav -->
+<header class="nav"><div class="wrap nav__in">
+  <a class="brand" href="/" aria-label="SPYNX home"><img class="brand__mark" src="/assets/img/mark.svg?v=3c3b6c1196" alt="" width="30" height="30"><span class="brand__word">SPYNX</span></a>
+  <nav class="nav__links" aria-label="Main">
+    <a class="nav__a" data-nav="app" href="/app">Terminal</a>
+    <a class="nav__a" data-nav="scan" href="/app#scan">Scan</a>
+    <a class="nav__a" data-nav="radar" href="/app#radar">Radar</a>
+    <a class="nav__a" data-nav="feed" href="/app#feed">Feed</a>
+    <a class="nav__a" data-nav="bind" href="/app#bind">Bind</a>
+    <a class="nav__a" data-nav="verify" href="/verify">Verify</a>
+    <a class="nav__a" data-nav="roadmap" href="/roadmap">Roadmap</a>
+    <a class="nav__a" data-nav="docs" href="/docs">Docs</a>
+  </nav>
+  <div class="nav__right">
+    <button class="kbtn" type="button" data-cmdk aria-label="Search an address or token (Command K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><span>Address, CA or command</span><kbd data-modkey>⌘K</kbd></button>
+    <a class="ico ico--soc" data-link="x" href="#" aria-label="SPYNX on X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg></a>
+    <a class="ico ico--soc" data-link="telegram" href="#" aria-label="SPYNX on Telegram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 4.2L18.3 19c-.2 1-.8 1.3-1.7.8l-4.7-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.8 8.8-7.9c.4-.3-.1-.5-.6-.2L6.2 13 1.5 11.5c-1-.3-1-1 .2-1.5L20 3c.9-.3 1.6.2 1.4 1.2z"/></svg></a>
+    <a class="btn btn--q btn--nav" href="/app" data-magnetic><span class="btn__t">Open</span><span class="btn__t2">terminal</span></a>
+    <button class="ico burger" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</div></header>
+<div class="menu" hidden>
+  <a class="menu__a" href="/app"><i>01</i>Terminal</a>
+  <a class="menu__a" href="/app#scan"><i>02</i>Q-Scan</a>
+  <a class="menu__a" href="/app#radar"><i>03</i>Token Radar</a>
+  <a class="menu__a" href="/app#feed"><i>04</i>Launch Feed</a>
+  <a class="menu__a" href="/app#bind"><i>05</i>Q-Bind</a>
+  <a class="menu__a" href="/verify"><i>06</i>Verify</a>
+  <a class="menu__a" href="/registry"><i>07</i>Registry</a>
+  <a class="menu__a" href="/roadmap"><i>08</i>Roadmap</a>
+  <a class="menu__a" href="/docs"><i>09</i>Docs</a>
+  <a class="menu__a" href="/token"><i>10</i>$SPYNX</a>
+  <div class="menu__soc"><a class="btn btn--sm" data-link="x" href="#">X</a><a class="btn btn--sm" data-link="telegram" href="#">Telegram</a><a class="btn btn--sm" data-link="github" href="#">GitHub</a></div>
+</div>
+<!-- @/nav -->
+<main id="main">
+  <section class="ph ph--art"><div class="ph__bg" data-living="scan" data-living-src="/assets/img/lab/scan-1280.webp?v=93de861d10" aria-hidden="true"></div><div class="wrap">
+    <span class="eyebrow"><b>Docs</b> REST · MCP · llms.txt</span>
+    <h1 class="ph__t">An API the cat <span class="qtext">signs</span>.</h1>
+    <p class="ph__s">The same checks the terminal runs, for scripts and AI agents: free, no key, JSON with CORS, and an EIP-191 receipt on every response so an agent can prove what it read before it signs.</p>
+    <div class="ph__meta"><span>Base <b>https://spynx.xyz</b></span><span>MCP <b>/mcp</b></span><span>Signer <b data-dsigner>—</b></span></div>
+  </div></section>
+  <section class="pg"><div class="wrap pg__grid"><nav class="toc" aria-label="On this page"><a href="#start"><i>01</i>Start here</a><a href="#receipts"><i>02</i>Signed receipts</a><a href="#limits"><i>03</i>Errors and limits</a><a href="#scan"><i>04</i>Q-Scan and keys</a><a href="#radar"><i>05</i>Token Radar</a><a href="#feed"><i>06</i>Launch Feed</a><a href="#seed"><i>07</i>Q-Seed and Fair Pick</a><a href="#bind"><i>08</i>Q-Bind</a><a href="#misc"><i>09</i>Chain, stats, health</a><a href="#mcp"><i>10</i>MCP for agents</a><a href="#llms"><i>11</i>llms.txt</a></nav><div><div class="blk" id="start"><div class="blk__hd"><span class="idx">01</span><h2>Start here</h2></div><p>Base URL <code>https://spynx.xyz</code>. Everything is JSON (UTF-8), CORS <code>*</code>, no key, no cookies. Data is read live from public sources. Chain: Robinhood Chain, chainId <code>4663</code> (<code>0x1237</code>); Q-Scan also reads Ethereum (1), Arbitrum One (42161) and Base (8453). Every <b>Run it live</b> button on this page calls the same engine and prints what it answers.</p><pre class="code"><button class="cp" type="button" data-copy="B=https://spynx.xyz
+curl -s $B/api/health
+curl -s $B/api/chain" aria-label="Copy"><span data-ic="copy"></span></button>B=https://spynx.xyz
+curl -s $B/api/health
+curl -s $B/api/chain</pre></div><div class="blk" id="receipts"><div class="blk__hd"><span class="idx">02</span><h2>Signed receipts</h2></div><p>Every JSON response, errors included, ends with a last key <code>"receipt"</code>: an EIP-191 <code>personal_sign</code> by the engine signer over the canonical JSON of <code>{ at, body, issuer:"spynx.xyz", path, v:1 }</code>, where <code>body</code> is keccak256 of the exact response bytes without the receipt. The signer is published at <code>/api/health</code> and in the <code>x-spynx-signer</code> header.</p><pre class="code"><button class="cp" type="button" data-copy="// browser, with /assets/js/kit/recover.js + verify.js loaded
+const raw = await (await fetch(&quot;https://spynx.xyz/api/chain&quot;)).text();
+SpynxVerify.receipt(raw, &quot;&lt;signer from /api/health&gt;&quot;)
+// → { valid, bodyMatch, signerMatch, recovered, at, path }
+
+// or any EVM library
+const { receipt, ...data } = JSON.parse(raw);
+keccak256(utf8(JSON.stringify(data))) === JSON.parse(receipt.message).body
+ethers.verifyMessage(receipt.message, receipt.signature) === signer" aria-label="Copy"><span data-ic="copy"></span></button>// browser, with /assets/js/kit/recover.js + verify.js loaded
+const raw = await (await fetch(&quot;https://spynx.xyz/api/chain&quot;)).text();
+SpynxVerify.receipt(raw, &quot;&lt;signer from /api/health&gt;&quot;)
+// → { valid, bodyMatch, signerMatch, recovered, at, path }
+
+// or any EVM library
+const { receipt, ...data } = JSON.parse(raw);
+keccak256(utf8(JSON.stringify(data))) === JSON.parse(receipt.message).body
+ethers.verifyMessage(receipt.message, receipt.signature) === signer</pre><p class="src">Try it on <a href="/verify#receipt">/verify</a>: fetch a fresh response, then change one byte.</p></div><div class="blk" id="limits"><div class="blk__hd"><span class="idx">03</span><h2>Errors and limits</h2></div><p>Errors look like <code>{"error":{"message","code","retryAfter"?},"receipt":{…}}</code>. A 429 carries a <code>retry-after</code> header. Limits are per IP, per minute.</p>
+<div class="tbl-wrap"><table class="tbl-doc"><thead><tr><th>Endpoint</th><th>Per minute</th><th>Cached</th></tr></thead><tbody>
+<tr><td>/api/scan</td><td>20</td><td>30–60 s</td></tr><tr><td>/api/token</td><td>30</td><td>15–20 s</td></tr><tr><td>/api/recover</td><td>60</td><td>5 min</td></tr><tr><td>/api/exposure</td><td>60</td><td>—</td></tr>
+<tr><td>/api/feed</td><td>120</td><td>10 s</td></tr><tr><td>/api/seed</td><td>120</td><td>5 min per pulse</td></tr><tr><td>/api/registry, /api/bind/&lt;x&gt;</td><td>120</td><td>—</td></tr><tr><td>/api/chain</td><td>240</td><td>3 s</td></tr>
+<tr><td>/api/health, /api/stats</td><td>300</td><td>30 s (stats)</td></tr><tr><td>POST /api/bind</td><td>10</td><td>—</td></tr><tr><td>POST /api/pick</td><td>30</td><td>—</td></tr><tr><td>POST /mcp</td><td>60</td><td>tool calls also count</td></tr></tbody></table></div>
+<p class="src mt16">Codes: 400 bad_request · bad_address · bad_checksum · bad_chain · bad_message · bad_wallet_sig · pq_hash_mismatch · bad_pq_sig · bad_block · old_block · stale_issued · wallet_mismatch — 404 not_found · not_a_token — 413 too_long — 422 cannot_recover — 429 rate_limited · too_many — 502 upstream — 503 unavailable.</p></div><div class="blk" id="scan"><div class="blk__hd"><span class="idx">04</span><h2>Q-Scan and keys</h2></div><div class="ep"><div class="ep__hd"><span class="ep__m">GET</span><span class="ep__p">/api/scan?address=0x…[&amp;tokens=ca,…][&amp;tx=0x…&amp;txChain=id]</span></div><div class="ep__bd"><p>Exposure of one address on four chains: status <b>EXPOSED / SEALED / CONTRACT</b>, Q-Grade A–F with reasons, value at risk, balances, Robinhood tokens, first signed tx and the recovered public key with its proof.</p><pre class="code"><button class="cp" type="button" data-copy="curl -s &quot;$B/api/scan?address=0x15d24b87794b22c283138149560136fce2e0aca1&quot;" aria-label="Copy"><span data-ic="copy"></span></button>curl -s &quot;$B/api/scan?address=0x15d24b87794b22c283138149560136fce2e0aca1&quot;</pre><div class="row-acts"><button class="btn btn--sm" type="button" data-run="/api/scan?address=0x15d24b87794b22c283138149560136fce2e0aca1"><span data-ic="term"></span>Run it live</button><span class="src">calls this site, shows the real response</span></div><pre class="code resp" data-resp hidden></pre></div></div><div class="ep"><div class="ep__hd"><span class="ep__m">GET</span><span class="ep__p">/api/recover?chain=4663&amp;tx=0x…</span></div><div class="ep__bd"><p>The secp256k1 public key of the sender of any signed transaction (legacy, EIP-155, 2930, 1559, 4844, 7702), with <code>keccak256(pubkey)[12:] == address</code>.</p><pre class="code"><button class="cp" type="button" data-copy="curl -s &quot;$B/api/recover?chain=4663&amp;tx=0x7abca8191531f7f2502e995acbc07e6fc529721dd86e05c7675566fdb955ce33&quot;" aria-label="Copy"><span data-ic="copy"></span></button>curl -s &quot;$B/api/recover?chain=4663&amp;tx=0x7abca8191531f7f2502e995acbc07e6fc529721dd86e05c7675566fdb955ce33&quot;</pre><div class="row-acts"><button class="btn btn--sm" type="button" data-run="/api/recover?chain=4663&amp;tx=0x7abca8191531f7f2502e995acbc07e6fc529721dd86e05c7675566fdb955ce33"><span data-ic="term"></span>Run it live</button><span class="src">calls this site, shows the real response</span></div><pre class="code resp" data-resp hidden></pre></div></div><div class="ep"><div class="ep__hd"><span class="ep__m">GET</span><span class="ep__p">/api/exposure?addresses=0x…,0x…</span></div><div class="ep__bd"><p>Up to 60 addresses at once on Robinhood Chain: kind, nonce, exposed.</p><pre class="code"><button class="cp" type="button" data-copy="curl -s &quot;$B/api/exposure?addresses=0x15d24b87794b22c283138149560136fce2e0aca1,0x07ebb29a38fbcb41563817e5e19f2cec619c90d2&quot;" aria-label="Copy"><span data-ic="copy"></span></button>curl -s &quot;$B/api/exposure?addresses=0x15d24b87794b22c283138149560136fce2e0aca1,0x07ebb29a38fbcb41563817e5e19f2cec619c90d2&quot;</pre><div class="row-acts"><button class="btn btn--sm" type="button" data-run="/api/exposure?addresses=0x15d24b87794b22c283138149560136fce2e0aca1,0x07ebb29a38fbcb41563817e5e19f2cec619c90d2"><span data-ic="term"></span>Run it live</button><span class="src">calls this site, shows the real response</span></div><pre class="code resp" data-resp hidden></pre></div></div></div><div class="blk" id="radar"><div class="blk__hd"><span class="idx">05</span><h2>Token Radar</h2></div><div class="ep"><div class="ep__hd"><span class="ep__m">GET</span><span class="ep__p">/api/token?ca=0x…[&amp;holders=0x…,…]</span></div><div class="ep__bd"><p>The Pons truth panel read live (quote, fee recipient, creator tax, stage, deployer, buyback, socials), market data, up to 50 labelled holders with key status, the share of supply held by exposed keys, and flags.</p><pre class="code"><button class="cp" type="button" data-copy="curl -s &quot;$B/api/token?ca=0x07ebb29a38fbcb41563817e5e19f2cec619c90d2&quot;" aria-label="Copy"><span data-ic="copy"></span></button>curl -s &quot;$B/api/token?ca=0x07ebb29a38fbcb41563817e5e19f2cec619c90d2&quot;</pre><div class="row-acts"><button class="btn btn--sm" type="button" data-run="/api/token?ca=0x07ebb29a38fbcb41563817e5e19f2cec619c90d2"><span data-ic="term"></span>Run it live</button><span class="src">calls this site, shows the real response</span></div><pre class="code resp" data-resp hidden></pre></div></div><p class="src mt16">Blockscout answers browsers but not the engine. Read lists in the browser and pass them in: <code>/addresses/&lt;a&gt;/token-balances</code> → <code>tokens=</code>, <code>/tokens/&lt;ca&gt;/holders</code> → <code>holders=</code>, <code>/addresses/&lt;a&gt;/transactions?filter=from</code> → <code>tx=&amp;txChain=</code>. The engine re-reads every number on-chain.</p></div><div class="blk" id="feed"><div class="blk__hd"><span class="idx">06</span><h2>Launch Feed</h2></div><div class="ep"><div class="ep__hd"><span class="ep__m">GET</span><span class="ep__p">/api/feed?sort=new|volume|mcap&amp;limit=1..40</span></div><div class="ep__bd"><p>Pons launches on Robinhood Chain. Filters: <code>stage=curve|graduated</code>, <code>quote=eth|other</code>, <code>maxTax</code> (bps), <code>minVol</code>, <code>minMcap</code>, <code>q</code>; <code>cursor</code> for older pages.</p><pre class="code"><button class="cp" type="button" data-copy="curl -s &quot;$B/api/feed?sort=new&amp;limit=20&quot;
+curl -s &quot;$B/api/feed?sort=volume&amp;stage=graduated&amp;quote=eth&amp;maxTax=200&quot;" aria-label="Copy"><span data-ic="copy"></span></button>curl -s &quot;$B/api/feed?sort=new&amp;limit=20&quot;
+curl -s &quot;$B/api/feed?sort=volume&amp;stage=graduated&amp;quote=eth&amp;maxTax=200&quot;</pre><div class="row-acts"><button class="btn btn--sm" type="button" data-run="/api/feed?sort=new&amp;limit=5"><span data-ic="term"></span>Run it live</button><span class="src">calls this site, shows the real response</span></div><pre class="code resp" data-resp hidden></pre></div></div></div><div class="blk" id="seed"><div class="blk__hd"><span class="idx">07</span><h2>Q-Seed and Fair Pick</h2></div><div class="ep"><div class="ep__hd"><span class="ep__m">GET</span><span class="ep__p">/api/seed/latest · /api/seed/&lt;n&gt; · /api/seed?from=&amp;to=</span></div><div class="ep__bd"><p>Hourly pulse: <code>seed = keccak256(qrng ‖ blockHash ‖ prevSeed)</code>, signed and chained. A pulse is created at the first request of each UTC hour; an hour with no request or with the QRNG down has none. QRNG: Laboratory for Digitalisation (LfD), OTH Regensburg · ID Quantique Quantis QRNG.</p><pre class="code"><button class="cp" type="button" data-copy="curl -s $B/api/seed/latest
+curl -s $B/api/seed/0" aria-label="Copy"><span data-ic="copy"></span></button>curl -s $B/api/seed/latest
+curl -s $B/api/seed/0</pre><div class="row-acts"><button class="btn btn--sm" type="button" data-run="/api/seed/latest"><span data-ic="term"></span>Run it live</button><span class="src">calls this site, shows the real response</span></div><pre class="code resp" data-resp hidden></pre></div></div><div class="ep"><div class="ep__hd"><span class="ep__m is-post">POST</span><span class="ep__p">/api/pick</span></div><div class="ep__bd"><p>Deterministic draw from a pulse. For k = 0…count−1: <code>j = uint256(keccak256(seed ‖ uint32be(k))) mod remaining</code>, the winner is removed.</p><pre class="code"><button class="cp" type="button" data-copy="curl -s -X POST $B/api/pick -H &#x27;content-type: application/json&#x27; \
+  -d &#x27;{&quot;n&quot;:0,&quot;entries&quot;:[&quot;alice&quot;,&quot;bob&quot;,&quot;carol&quot;],&quot;count&quot;:1}&#x27;" aria-label="Copy"><span data-ic="copy"></span></button>curl -s -X POST $B/api/pick -H &#x27;content-type: application/json&#x27; \
+  -d &#x27;{&quot;n&quot;:0,&quot;entries&quot;:[&quot;alice&quot;,&quot;bob&quot;,&quot;carol&quot;],&quot;count&quot;:1}&#x27;</pre><div class="row-acts"><button class="btn btn--sm" type="button" data-run="/api/pick" data-body="{&quot;n&quot;:0,&quot;entries&quot;:[&quot;alice&quot;,&quot;bob&quot;,&quot;carol&quot;],&quot;count&quot;:1}"><span data-ic="term"></span>Run it live</button><span class="src">calls this site, shows the real response</span></div><pre class="code resp" data-resp hidden></pre></div></div></div><div class="blk" id="bind"><div class="blk__hd"><span class="idx">08</span><h2>Q-Bind</h2></div><p>The message, byte for byte (<code>\n</code> line endings, no trailing newline, UTF-8):</p><pre class="code"><button class="cp" type="button" data-copy="SPYNX Q-Bind v1
+wallet: 0x&lt;lowercase address&gt;
+chain: 4663
+pq-alg: ML-DSA-65
+pq-pubkey-sha3-256: 0x&lt;64 hex&gt;
+robinhood-block: &lt;decimal&gt; 0x&lt;block hash&gt;
+issued: &lt;YYYY-MM-DDTHH:MM:SSZ&gt;" aria-label="Copy"><span data-ic="copy"></span></button>SPYNX Q-Bind v1
+wallet: 0x&lt;lowercase address&gt;
+chain: 4663
+pq-alg: ML-DSA-65
+pq-pubkey-sha3-256: 0x&lt;64 hex&gt;
+robinhood-block: &lt;decimal&gt; 0x&lt;block hash&gt;
+issued: &lt;YYYY-MM-DDTHH:MM:SSZ&gt;</pre><div class="ep"><div class="ep__hd"><span class="ep__m is-post">POST</span><span class="ep__p">/api/bind</span></div><div class="ep__bd"><p>Body <code>{ message, walletSig, pqPub, pqSig }</code>. The engine checks the wallet signature (EIP-191), sha3-256 of the 1,952-byte ML-DSA-65 key, the 3,309-byte ML-DSA-65 signature (FIPS 204, pure, empty context), that the block exists and is at most 30 minutes old, and that <code>issued</code> is within 10 minutes. Returns 201 with the binding and a signed receipt.</p><pre class="code"><button class="cp" type="button" data-copy="curl -s -X POST $B/api/bind -H &#x27;content-type: application/json&#x27; \
+  -d &#x27;{&quot;message&quot;:&quot;SPYNX Q-Bind v1\n…&quot;,&quot;walletSig&quot;:&quot;0x…&quot;,&quot;pqPub&quot;:&quot;0x…&quot;,&quot;pqSig&quot;:&quot;0x…&quot;}&#x27;" aria-label="Copy"><span data-ic="copy"></span></button>curl -s -X POST $B/api/bind -H &#x27;content-type: application/json&#x27; \
+  -d &#x27;{&quot;message&quot;:&quot;SPYNX Q-Bind v1\n…&quot;,&quot;walletSig&quot;:&quot;0x…&quot;,&quot;pqPub&quot;:&quot;0x…&quot;,&quot;pqSig&quot;:&quot;0x…&quot;}&#x27;</pre></div></div><div class="ep"><div class="ep__hd"><span class="ep__m">GET</span><span class="ep__p">/api/bind/&lt;address | qb_id&gt; · /api/registry</span></div><div class="ep__bd"><p>Look up the bindings of a wallet, one binding with all signed material, or the public registry (newest first, <code>cursor</code> to page).</p><pre class="code"><button class="cp" type="button" data-copy="curl -s $B/api/bind/0x15d24b87794b22c283138149560136fce2e0aca1
+curl -s &quot;$B/api/registry?limit=20&quot;" aria-label="Copy"><span data-ic="copy"></span></button>curl -s $B/api/bind/0x15d24b87794b22c283138149560136fce2e0aca1
+curl -s &quot;$B/api/registry?limit=20&quot;</pre><div class="row-acts"><button class="btn btn--sm" type="button" data-run="/api/registry?limit=5"><span data-ic="term"></span>Run it live</button><span class="src">calls this site, shows the real response</span></div><pre class="code resp" data-resp hidden></pre></div></div></div><div class="blk" id="misc"><div class="blk__hd"><span class="idx">09</span><h2>Chain, stats, health</h2></div><div class="ep"><div class="ep__hd"><span class="ep__m">GET</span><span class="ep__p">/api/chain</span></div><div class="ep__bd"><p>Latest Robinhood Chain block, hash, gas and ETH/USD.</p><pre class="code"><button class="cp" type="button" data-copy="curl -s $B/api/chain" aria-label="Copy"><span data-ic="copy"></span></button>curl -s $B/api/chain</pre><div class="row-acts"><button class="btn btn--sm" type="button" data-run="/api/chain"><span data-ic="term"></span>Run it live</button><span class="src">calls this site, shows the real response</span></div><pre class="code resp" data-resp hidden></pre></div></div><div class="ep"><div class="ep__hd"><span class="ep__m">GET</span><span class="ep__p">/api/stats</span></div><div class="ep__bd"><p>Wallets scanned (distinct, stored only as salted hashes), scans, bindings, pulses, launches seen.</p><pre class="code"><button class="cp" type="button" data-copy="curl -s $B/api/stats" aria-label="Copy"><span data-ic="copy"></span></button>curl -s $B/api/stats</pre><div class="row-acts"><button class="btn btn--sm" type="button" data-run="/api/stats"><span data-ic="term"></span>Run it live</button><span class="src">calls this site, shows the real response</span></div><pre class="code resp" data-resp hidden></pre></div></div><div class="ep"><div class="ep__hd"><span class="ep__m">GET</span><span class="ep__p">/api/health</span></div><div class="ep__bd"><p>Engine status and the receipt signer address.</p><pre class="code"><button class="cp" type="button" data-copy="curl -s $B/api/health" aria-label="Copy"><span data-ic="copy"></span></button>curl -s $B/api/health</pre><div class="row-acts"><button class="btn btn--sm" type="button" data-run="/api/health"><span data-ic="term"></span>Run it live</button><span class="src">calls this site, shows the real response</span></div><pre class="code resp" data-resp hidden></pre></div></div></div><div class="blk" id="mcp"><div class="blk__hd"><span class="idx">10</span><h2>MCP for agents</h2></div><p>Streamable HTTP, JSON-RPC 2.0, JSON responses, no session, no key. Methods <code>initialize</code>, <code>ping</code>, <code>tools/list</code>, <code>tools/call</code>. Each tool result ends with a receipt like REST, with <code>path = "mcp:&lt;tool&gt;"</code>.</p>
+<div class="tbl-wrap"><table class="tbl-doc"><thead><tr><th>Tool</th><th>Arguments</th><th>Returns</th></tr></thead><tbody><tr><td>scan_address</td><td>address</td><td>the Q-Scan object</td></tr><tr><td>token_radar</td><td>ca</td><td>the Token Radar object</td></tr><tr><td>launch_feed</td><td>sort?, limit?, stage?, quote?, maxTax?, minVol?</td><td>Pons launches</td></tr><tr><td>latest_seed</td><td>n?</td><td>a Q-Seed pulse</td></tr><tr><td>verify_binding</td><td>address | id | message + walletSig + pqPub + pqSig</td><td>both signatures checked</td></tr></tbody></table></div><pre class="code"><button class="cp" type="button" data-copy="{ &quot;mcpServers&quot;: { &quot;spynx&quot;: { &quot;type&quot;: &quot;http&quot;, &quot;url&quot;: &quot;https://spynx.xyz/mcp&quot; } } }" aria-label="Copy"><span data-ic="copy"></span></button>{ &quot;mcpServers&quot;: { &quot;spynx&quot;: { &quot;type&quot;: &quot;http&quot;, &quot;url&quot;: &quot;https://spynx.xyz/mcp&quot; } } }</pre><pre class="code"><button class="cp" type="button" data-copy="curl -s $B/mcp -H &#x27;content-type: application/json&#x27; \
+  -d &#x27;{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;scan_address&quot;,&quot;arguments&quot;:{&quot;address&quot;:&quot;0x15d24b87794b22c283138149560136fce2e0aca1&quot;}}}&#x27;" aria-label="Copy"><span data-ic="copy"></span></button>curl -s $B/mcp -H &#x27;content-type: application/json&#x27; \
+  -d &#x27;{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;scan_address&quot;,&quot;arguments&quot;:{&quot;address&quot;:&quot;0x15d24b87794b22c283138149560136fce2e0aca1&quot;}}}&#x27;</pre><div class="row-acts"><button class="btn btn--sm" type="button" data-run="/mcp" data-body='{"jsonrpc":"2.0","id":1,"method":"tools/list"}'><span data-ic="term"></span>Run tools/list live</button></div><pre class="code resp" data-resp hidden></pre></div><div class="blk" id="llms"><div class="blk__hd"><span class="idx">11</span><h2>llms.txt</h2></div><p>A short plain-text map of SPYNX for language models lives at <a class="lnk" href="/llms.txt">/llms.txt</a>.</p></div></div></div></section>
+</main>
+<!-- @footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a class="brand" href="/"><img class="brand__mark" src="/assets/img/mark.svg?v=3c3b6c1196" alt="" width="30" height="30"><span class="brand__word">SPYNX</span></a>
+        <p>The quantum-readiness terminal for Robinhood Chain. Every signature leaves a key. SPYNX finds yours before Q-Day.</p>
+      </div>
+      <div><h4>Terminal</h4><ul><li><a href="/app#scan">Q-Scan</a></li><li><a href="/app#radar">Token Radar</a></li><li><a href="/app#feed">Launch Feed</a></li><li><a href="/app#bind">Q-Bind</a></li><li><a href="/app#seed">Q-Seed</a></li></ul></div>
+      <div><h4>Proof</h4><ul><li><a href="/verify">Verify</a></li><li><a href="/registry">Q-Bind registry</a></li><li><a href="/docs">API &amp; MCP</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/roadmap">Roadmap</a></li></ul></div>
+      <div><h4>Official</h4><ul><li><a href="/token">$SPYNX</a></li><li><a data-link="x" href="#">X</a></li><li><a data-link="telegram" href="#">Telegram</a></li><li><a data-link="github" href="#">GitHub</a></li></ul></div>
+    </div>
+    <div class="foot__big" aria-hidden="true">SPYNX</div>
+    <div class="foot__bot"><span>© 2026 SPYNX</span><span>ROBINHOOD CHAIN · 4663 · ML-DSA-65 · FIPS 204</span></div>
+  </div>
+</footer>
+<!-- @/footer -->
+<div class="grain" aria-hidden="true"></div>
+<!-- @scripts -->
+<script src="/vendor/gsap.min.js?v=2d26f4c060"></script>
+<script src="/vendor/ScrollTrigger.min.js?v=489bcf6d9c"></script>
+<script src="/assets/js/core.js?v=92f256bcaa"></script>
+<script src="/assets/js/chain.js?v=c5f94c1b22"></script>
+<script src="/wallet.js?v=9a780e3188"></script>
+<script src="/assets/js/living.js?v=c65c1e087e"></script>
+<!-- @/scripts -->
+<script src="/assets/js/pages.js?v=6101d162e8"></script>
+</body>
+</html>
