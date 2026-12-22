@@ -11,7 +11,7 @@ window.SPYNX = {
   links: {
     x: 'https://x.com/spynx_xyz',    // official X (22 Dec)
     telegram: 'https://t.me/spynxxyz', // official channel (group: t.me/spynxchat)
-    github: '',                   // https://github.com/<org>/<repo> once public
+    github: 'https://github.com/spynxxyz/spynx', // public since 22 Dec
     pons: '',                     // empty = built from the CA: https://ponsfamily.com/launchpad/<CA>
   },
   teamWallets: [],                // [{ label: 'Dev wallet', address: '0x…' }] published at launch on /verify
